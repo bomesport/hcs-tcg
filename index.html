@@ -4065,16 +4065,20 @@ function recPanel(){
     if(RP.mode!=='pts'&&RP.ser)dc=dc.filter(function(c){return c.s===RP.ser});
     return dc.sort(function(a,b){return (b.r-a.r)||(a.n<b.n?-1:1)});
   }
+  function gwHint(key,need){
+    var t=g[key]||{},o=Object.keys(t).filter(function(k){var w=t[k];return CFG.unlocked.indexOf(+k)>=0&&w>1&&need%w===0&&w<=need}).map(function(k){var c=need/t[k];return serName(+k)+' : '+c+' carte'+(c>1?'s':'')+' = 1 GOLD'});
+    return o.length?' ✨ '+o.join(' · ')+'.':'';
+  }
+  function gw(c){var t=RP.mode==='gold3'?(g.per_series||{}):(g.per_series_tr||{});return t[c.s]||1}
   function goldCount(){
-    var n=0;Object.keys(RP.sel).forEach(function(id){if(CBYID[id])n+=RP.sel[id]});
-    var need=RP.mode==='gold3'?g.legs:g.trs,use=Math.floor(n/need)*need,ok=use>0,w=0,left=use;
-    if(RP.mode==='gold3')Object.keys(RP.sel).forEach(function(id){var c=CBYID[id];if(!c)return;var q=Math.min(RP.sel[id],left);if(q>0){w+=q*((g.per_series||{})[c.s]||1);left-=q}});
-    var gain=ok?(RP.mode==='gold3'?Math.max(1,Math.floor(w/need)):use/need):0;
+    var n=0,w=0;
+    Object.keys(RP.sel).forEach(function(id){var c=CBYID[id],q=RP.sel[id];if(!c||!(q>0))return;n+=q;w+=q*gw(c)});
+    var need=RP.mode==='gold3'?g.legs:g.trs,ok=w>0&&w%need===0,k=ok?w/need:0,gain=k;
     var bo=g.bonus,bids=Object.keys(RP.sel).filter(function(id){return CBYID[id]&&RP.sel[id]>0});
     var bon=!!(ok&&bo&&(!bo.until||new Date().toISOString().slice(0,10)<=bo.until)&&bids.length&&bids.every(function(id){return CBYID[id].s===bo.series}));
-    if(bon)gain=(use/need)*(bo.mult||1);
+    if(bon)gain=k*(bo.mult||1);
     var dm=g.daily_max!=null?g.daily_max:5,rest=Math.max(0,dm-GOLDDONE),over=ok&&gain>rest;
-    return {bon:bon,n:n,use:use,need:need,ok:ok&&!over,gain:gain,mixed:false,ser:null,over:over,rest:rest,dm:dm};
+    return {bon:bon,n:n,w:w,use:n,need:need,ok:ok&&!over,gain:gain,mixed:false,ser:null,over:over,rest:rest,dm:dm};
   }
   function tot(dc){var n=0,gg=0;dc.forEach(function(c){var k=RP.sel[c.id]||0;n+=k;gg+=k*CFG.recycle[c.r]});return [n,gg]}
   function paint(){
@@ -4084,7 +4088,7 @@ function recPanel(){
     if(!gold)h+='<p class="rp-hint">Choisis combien de doublons de chaque carte tu veux recycler. Tu gardes toujours 1 exemplaire.</p>';
     else{
       h+='<p class="rp-hint">'+(RP.mode==='gold3'?'Sélectionne '+g.legs+' Légendaires (doublons ou non), de n’importe quelle série':'Sélectionne '+g.trs+' Très rares (doublons ou non), de n’importe quelle série')+' pour fabriquer un booster GOLD (limite : '+(g.daily_max!=null?g.daily_max:5)+' par jour, '+GOLDDONE+' fabriqué'+(GOLDDONE>1?'s':'')+' aujourd’hui · 10 cartes, taux ×3, 3 Très rares garanties). Attention : tu peux sacrifier même une carte que tu n’as qu’en 1 exemplaire (elle quitte ta collection). Les exemplaires sacrifiés retournent dans le stock des boosters.'
-        +(RP.mode==='gold3'?' Gain par lot de '+g.legs+' (séries mélangées possibles) : '+Object.keys(g.per_series||{}).filter(function(k){return CFG.unlocked.indexOf(+k)>=0}).map(function(k){return serName(+k)+' = '+g.per_series[k]+' GOLD'}).join(' · ')+'.':' Gain : 1 GOLD.')+'</p>';
+        +(RP.mode==='gold3'?' Gain par lot de '+g.legs+' (séries mélangées possibles) : '+Object.keys(g.per_series||{}).filter(function(k){return CFG.unlocked.indexOf(+k)>=0}).map(function(k){return serName(+k)+' = '+g.per_series[k]+' GOLD'}).join(' · ')+'.'+gwHint('per_series',g.legs):' Gain : 1 GOLD.'+gwHint('per_series_tr',g.trs))+'</p>';
       if(g.bonus&&(!g.bonus.until||new Date().toISOString().slice(0,10)<=g.bonus.until))h+='<p class="rp-hint rp-bonus">✨ BONUS '+esc(serName(g.bonus.series))+' : un lot composé uniquement de cartes '+esc(serName(g.bonus.series))+' rapporte '+g.bonus.mult+' GOLD au lieu d’1.'+(gc.bon?' <b>Bonus actif sur ta sélection.</b>':(gc.n?' <b>Pas de bonus : ta sélection contient une autre série.</b>':''))+'</p>';
       if(dc.some(function(c){return n1Own(c.id)}))h+='<p class="rp-hint rp-n1h">★ Tes exemplaires N° 1 sont protégés : ils ne partent jamais dans un GOLD. Seuls tes autres exemplaires sont utilisables.</p>';
       h+='<div class="rp-bar">'+CFG.unlocked.slice().sort().map(function(s){return '<button type="button" class="ms-chip'+(RP.ser===s?' on':'')+'" data-ser="'+s+'">'+esc(serName(s))+'</button>'}).join('')+'<button type="button" class="ms-chip'+(RP.ser===null?' on':'')+'" data-ser="0">TOUTES</button></div>';
@@ -4092,7 +4096,7 @@ function recPanel(){
     if(!gold)h+='<div class="rp-bar">'+[0,1,2,3,4].map(function(r){var n=dc.filter(function(c){return c.r===r}).length;return n?'<button type="button" class="ms-chip r'+r+'" data-all="'+r+'">'+RAR[r].n+' · tout ('+n+')</button>':''}).join('')+'<button type="button" class="ms-chip" data-none="1">Tout décocher</button></div>';
     h+='<div class="rp-list">'+(dc.length?dc.map(function(c){var q=INV[c.id]-(gold?n1Own(c.id):1),k=RP.sel[c.id]||0;return '<div class="rp-row r'+c.r+(k?' on':'')+'" data-id="'+c.id+'"><b>'+esc(c.n)+'</b><span>'+RAR[c.r].n+' · '+esc(serName(c.s))+' · '+q+(gold?' exemplaire':' doublon')+(q>1?'s':'')+(gold&&n1Own(c.id)?' utilisable'+(q>1?'s':'')+' · <em class="rp-n1">★ N° 1 protégé</em>':'')+(gold?'':' · '+CFG.recycle[c.r]+' PTS')+'</span><div class="rp-st"><button type="button" data-d="-1">−</button><i>'+k+'</i><button type="button" data-d="1">+</button><button type="button" data-d="max">MAX</button></div></div>'}).join(''):'<p class="rp-hint">Aucun doublon de ce type pour l’instant.</p>')+'</div>';
     if(!gold)h+='<div class="cv-act"><button class="btn gold" id="rpGo" type="button"'+(t[0]?'':' disabled')+'>RECYCLER '+t[0]+' · +'+t[1]+' PTS</button><button class="btn" id="rpX" type="button">FERMER</button></div></div>';
-    else h+='<div class="cv-act"><button class="btn gold" id="rpGo" type="button"'+(gc.ok?'':' disabled')+'>'+(gc.over?(gc.rest?'LIMITE DU JOUR : '+gc.rest+' GOLD RESTANT'+(gc.rest>1?'S':'')+' (retire des cartes)':'LIMITE DU JOUR ATTEINTE ('+gc.dm+' GOLD)'):gc.ok?'FABRIQUER '+gc.gain+' GOLD ✨'+(gc.n>gc.use?' · '+gc.use+' cartes utilisées':''):gc.n+' / '+gc.need+' sélectionnées')+'</button><button class="btn" id="rpX" type="button">FERMER</button></div></div>';
+    else h+='<div class="cv-act"><button class="btn gold" id="rpGo" type="button"'+(gc.ok?'':' disabled')+'>'+(gc.over?(gc.rest?'LIMITE DU JOUR : '+gc.rest+' GOLD RESTANT'+(gc.rest>1?'S':'')+' (retire des cartes)':'LIMITE DU JOUR ATTEINTE ('+gc.dm+' GOLD)'):gc.ok?'FABRIQUER '+gc.gain+' GOLD ✨'+(gc.n>gc.use?' · '+gc.use+' cartes utilisées':''):(gc.w===gc.n?gc.n+' / '+gc.need+' sélectionnées':'VALEUR '+gc.w+' · il faut un multiple de '+gc.need))+'</button><button class="btn" id="rpX" type="button">FERMER</button></div></div>';
     ov.innerHTML=h;
     $('#rpX').onclick=function(){ov.hidden=true};
     Array.prototype.forEach.call(ov.querySelectorAll('[data-mode]'),function(b){b.onclick=function(){RP.mode=b.getAttribute('data-mode');RP.sel={};RP.ser=null;paint()}});
