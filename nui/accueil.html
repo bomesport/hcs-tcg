@@ -29,6 +29,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .btn.gold{background:var(--noise),var(--brush),linear-gradient(180deg,#fbe58e 0,#d9b23a 45%,#a8841c 52%,#caa032 100%);background-blend-mode:soft-light,normal,normal;color:#241a04;text-shadow:0 1px 0 rgba(255,244,190,.7);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 5px rgba(90,60,0,.55)}
 .btn.gold::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);animation:swp 3.2s infinite}
 @keyframes swp{60%,100%{left:130%}}
+.hbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#hall{font-size:17px;padding:0 20px}
 .btn.line{background:linear-gradient(135deg,#d4af37,#5a4813);color:var(--gold2)}
 .btn.line::before{content:"";position:absolute;inset:1.4px;background:var(--noise),#0b0d13;background-blend-mode:soft-light;clip-path:inherit}
 .btn.line span{position:relative}
@@ -448,7 +449,7 @@ nav,.proto{display:none!important}
   <div class="sname" id="hname">RETRO FR</div>
   <div class="sinfo" id="hinfo"></div>
   <div class="sd" id="hsd"></div>
-  <button class="btn gold" id="hopen">OUVRIR</button>
+  <div class="hbtns"><button class="btn gold" id="hopen">OUVRIR</button><button class="btn line" id="hall" style="display:none"><span></span></button></div>
   <div class="hx" id="hx"></div>
  </div></div>
 
@@ -506,8 +507,10 @@ function dotsHTML(){return H.series.map(function(_,i){return '<i class="'+(i===c
 function renderPack(){var s=H.series[cur];if(!s)return;var im=$('#hpkimg');packImg(s.n,s.name).then(function(u){if(H.series[cur]===s)im.src=u});im.style.clipPath=PKP;
   $('#hname').textContent=s.name;$('#hinfo').innerHTML=infoHTML(s);$('#hsd').innerHTML=dotsHTML();
   var b=$('#hopen');b.className='btn '+(s.st?'gold':'line');b.innerHTML=s.st?(EN?'OPEN':'OUVRIR'):'<span>'+(EN?'BUY':'ACHETER')+' · '+s.pr+' PTS</span>';
+  var ba=$('#hall');if(s.st>=2&&API.quick){ba.style.display='';ba.firstChild.textContent=(EN?'OPEN ALL':'TOUT OUVRIR')+' ('+Math.min(s.st,300)+')'}else ba.style.display='none';
   var nw=$('#hnew');if(s.isNew){nw.style.display='';nw.innerHTML='<span>NOUVELLE SÉRIE</span>'}else nw.style.display='none'}
 function go(d){if(!H.series.length)return;cur=(cur+d+H.series.length)%H.series.length;API.setSeries(H.series[cur].n);renderPack();var p=$('#hpk');p.style.transition='none';p.style.opacity=0;p.style.transform='translateX('+(d*40)+'px)';requestAnimationFrame(function(){requestAnimationFrame(function(){p.style.transition='.35s';p.style.opacity=1;p.style.transform=''})})}
+$('#hall').onclick=function(){var s=H.series[cur];if(s&&s.st>=2&&API.quick)API.quick(s.n)};
 $('#hl').onclick=function(){go(-1)};$('#hr').onclick=function(){go(1)};
 $('#hpk').onclick=$('#hopen').onclick=function(){var s=H.series[cur];if(!s)return;if(s.st)API.openNew(s.n);else API.buy(s.n).then(refresh)};
 (function(){var x0=null;$('#hpk').addEventListener('pointerdown',function(e){x0=e.clientX});$('#hpk').addEventListener('pointerup',function(e){if(x0!=null&&Math.abs(e.clientX-x0)>40){e.stopImmediatePropagation();go(e.clientX<x0?1:-1)}x0=null},true)})();

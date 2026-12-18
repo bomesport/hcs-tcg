@@ -5624,6 +5624,7 @@ $('#gateMute').addEventListener('click',function(){
   window.nuiApi.extra=function(i){var bt=xBtns()[i];if(bt)bt.click()};
   window.nuiApi.legal=function(){var p=document.querySelector('#intro .proto');return p?p.textContent.trim():''};
   window.nuiApi.openNew=function(n){SSEL=n;window.nuiOpen()};
+  window.nuiApi.quick=function(n){SSEL=n;STOCK=STOCKS[n]||0;var k=Math.min(STOCK,300);if(k>=1)quickOpen(k)};
   window.nuiApi.buy=function(n){SSEL=n;if(n===3){toast('Le booster BoM FIGHT n’est pas en vente.');return Promise.resolve()}return buyKind('booster').then(function(){updPts()})};
   window.nuiApi.collect=function(){return collectHour().then(function(){updPts()})};
   window.nuiApi.daily=function(){return claimDaily().then(function(){updPts()})};
