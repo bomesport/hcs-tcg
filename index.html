@@ -5035,7 +5035,7 @@ function visDef(a){return (a||[]).filter(function(x){return !(x&&x.h)})}
 var PATCH3={
  fr:{t:'MAJ DU 18 DÉCEMBRE',s:'HCS TCG 03 · SNATCH BÊTA · NOUVELLE OUVERTURE',l:[
   ['⚔️','SNATCH (bêta)','Nouveau mode tournoi chaque jour à 13 h : inscris un T4 de 4 cartes, les duels se jouent tout seuls en Bo3. Le gagnant d’un duel prend une carte du perdant. Menu PLUS › SNATCH. C’est une bêta : en cas de bug, inscriptions et cartes sont rendues.'],
-  ['📦','Nouvelle ouverture','Boosters en 3D, déchirure au doigt, display et case à renverser, sons de hits. Touche BOOSTER pour essayer.'],
+  ['📦','Nouvel accueil et nouvelle ouverture','Un accueil tout neuf (collecte, roue, tombola, activité, marché) et des boosters en 3D : déchirure au doigt, display et case à renverser, sons de hits.'],
   ['🎄','Noël','Le jeu passe en mode Noël jusqu’au 6 janvier.'],
   ['🆕','Série HCS TCG 03','185 cartes : pros et joueurs ranked, les équipes de la saison 6 de la HDC, les FRENCH CHAMPION et BoM Ascend.'],
   ['🧩','Lqgend 5-peat FRAGMENTED','5 fragments Mythiques uniques, un par titre de sa série de 5. Réunis, ils forment une carte unique, et les fragments sont détruits pour de bon.'],
@@ -5048,7 +5048,7 @@ var PATCH3={
  ],ok:'C’EST PARTI !',dc:'REJOINDRE LE DISCORD',g:['🎁','PTS offerts','Cadeau de retour pour la sortie de la série, une seule fois par joueur.']},
  en:{t:'DECEMBER 18 UPDATE',s:'HCS TCG 03 · SNATCH BETA · NEW OPENING',l:[
   ['⚔️','SNATCH (beta)','New daily tournament at 1 pm: enter a 4-card squad, duels play out on their own in Bo3. The winner of a duel takes one of the loser’s cards. Menu PLUS › SNATCH. It is a beta: if anything breaks, entries and cards are returned.'],
-  ['📦','New opening','3D boosters, tear with your finger, displays and cases to tip over, hit sounds. Tap BOOSTER to try it.'],
+  ['📦','New home and new opening','A brand new home screen (collect, wheel, raffle, activity, market) and 3D boosters: tear with your finger, displays and cases to tip over, hit sounds.'],
   ['🎄','Christmas','The game is in Christmas mode until January 6.'],
   ['🆕','HCS TCG 03 series','185 cards: pros and ranked players, the HDC season 6 teams, the FRENCH CHAMPIONS and BoM Ascend.'],
   ['🧩','Lqgend 5-peat FRAGMENTED','5 one-of-a-kind Mythic fragments, one per title of his 5-peat. Put together, they make a unique card, and the fragments are gone for good.'],
@@ -5546,12 +5546,6 @@ $('#gateMute').addEventListener('click',function(){
     o.innerHTML='<iframe src="nui/ouverture.html?v=20261218" style="border:0;width:100%;height:100%;display:block" allow="autoplay"></iframe>';
     document.body.appendChild(o);document.body.style.overflow='hidden';
   };
-  var nb=document.querySelector('#nav [data-tab="intro"]');
-  if(nb)nb.addEventListener('click',function(){
-    try{if(localStorage.getItem('nui_off'))return}catch(e){}
-    if(['intro','summary','lib','rank','market','shop','profile'].indexOf(stage)<0)return;
-    setTimeout(window.nuiOpen,0);
-  });
 })();
 
 /* ===== Ambiance de Noël (jusqu'au 6 janvier) ===== */
@@ -5583,6 +5577,78 @@ $('#gateMute').addEventListener('click',function(){
 (function(){var pz=document.getElementById('packzone');if(!pz)return;
   pz.addEventListener('pointerdown',function(e){try{if(localStorage.getItem('nui_off'))return}catch(_){}
     if(stage!=='intro'||!window.nuiOpen)return;e.stopPropagation();e.preventDefault();window.nuiOpen()},true);
+})();
+
+/* ===== Nouvel accueil (nui/accueil.html dans l'onglet ACCUEIL) ===== */
+(function(){
+  function nuiOff(){try{return !!localStorage.getItem('nui_off')}catch(e){return false}}
+  var HOT=[],HOTT=0;
+  function events(){
+    var EN=window.HCS_LANG==='en';
+    var L=[{chip:EN?'NEW MODE · BETA':'NOUVEAU MODE · BÊTA',col:'#d9a8ff',h:'TCG <i>SNATCH</i>',p:EN?'Daily tournament at 1 pm · stake your cards, steal theirs':'Tournoi chaque jour à 13 h · mise tes cartes, vole celles des autres',b:EN?'PLAY':'JOUER',fn:function(){if(window.snatchOpen)window.snatchOpen()}}];
+    var mx=Math.max.apply(null,CFG.unlocked||[1]);
+    L.push({chip:EN?'NEW SERIES':'NOUVELLE SÉRIE',col:'#ffd27a',h:esc(serName(mx)).replace(/(\S+)$/,'<i>$1</i>'),p:EN?'Available now in the shop':'Disponible maintenant en boutique',b:EN?'SEE':'VOIR',img:'',fn:function(){SSEL=mx;var f=document.getElementById('hubF');if(f&&f.contentWindow.hubRefresh)f.contentWindow.hubRefresh()}});
+    try{if(typeof EV!=='undefined'&&EV.end>Date.now())L.push({chip:'BoM FIGHT',live:true,h:'OPEN <i>1V1</i>',p:EN?'Sign-ups are open':'Inscriptions ouvertes',b:EN?'SIGN UP':'S’INSCRIRE',img:'../'+EV.img,fn:function(){window.open(EV.form,'_blank','noopener')}})}catch(e){}
+    L.push({chip:EN?'COMMUNITY':'COMMUNAUTÉ',col:'#8fa8ff',h:EN?'JOIN THE <i>DISCORD</i>':'REJOINS LE <i>DISCORD</i>',p:EN?'Promo codes, news and tournaments':'Codes promo, annonces et tournois',b:EN?'JOIN':'REJOINDRE',fn:function(){window.open(DISCORD_URL,'_blank','noopener')}});
+    return L;
+  }
+  var EVL=[];
+  window.nuiApi.hub=function(){
+    var L=serList(),mx=Math.max.apply(null,CFG.unlocked||[1]),h=CFG.hourly||{rate:10,cap_hours:10};
+    EVL=events();
+    return {
+      series:L.map(function(n){var o=SSEL;SSEL=n;var p=priceFor().booster;SSEL=o;return {n:n,name:serName(n),pr:p,st:STOCKS[n]||0,isNew:n===mx&&n!==1}}),
+      cur:Math.max(0,L.indexOf(SSEL)),pts:PTS,streak:STREAK,
+      col:{pending:USER?hourPending():0,max:h.rate*hourCap()},
+      daily:{ready:!!USER&&dailyReady(),amount:(CFG.daily&&CFG.daily.amount)||100},
+      wheel:{ready:!!USER&&wheelReady()},
+      tombola:{hour:(CFG.tombola&&CFG.tombola.hour)||20},
+      events:EVL.map(function(e){return {chip:e.chip,col:e.col,live:e.live,h:e.h,p:e.p,b:e.b,img:e.img}}),
+      feed:(FEED||[]).map(function(f){var c=CBYID[f.card_id];return {pseudo:f.pseudo,card:c?c.n:f.card_id,r:f.rarity,god:!!f.god,at:f.created_at||f.at||f.ts,tag:isSec(c)?'SECRET':c&&c.v==='fight'?'BoM FIGHT':''}})
+    };
+  };
+  window.nuiApi.setSeries=function(n){SSEL=n;STOCK=STOCKS[n]||0};
+  function xBtns(){var out=[];['#giftBar','#sealBar','#goldBar'].forEach(function(q){var h=document.querySelector(q);if(!h||h.hidden)return;(h.tagName==='BUTTON'?[h]:Array.prototype.slice.call(h.querySelectorAll('button'))).forEach(function(bt){if(!bt.hidden&&bt.textContent.trim())out.push(bt)})});return out}
+  window.nuiApi.extras=function(){return xBtns().map(function(bt,i){return {i:i,label:(bt.innerText||bt.textContent).replace(/\s+/g,' ').trim(),gold:bt.classList.contains('gold'),off:!!bt.disabled}})};
+  window.nuiApi.extra=function(i){var bt=xBtns()[i];if(bt)bt.click()};
+  window.nuiApi.legal=function(){var p=document.querySelector('#intro .proto');return p?p.textContent.trim():''};
+  window.nuiApi.openNew=function(n){SSEL=n;window.nuiOpen()};
+  window.nuiApi.buy=function(n){SSEL=n;if(n===3){toast('Le booster BoM FIGHT n’est pas en vente.');return Promise.resolve()}return buyKind('booster').then(function(){updPts()})};
+  window.nuiApi.collect=function(){return collectHour().then(function(){updPts()})};
+  window.nuiApi.daily=function(){return claimDaily().then(function(){updPts()})};
+  window.nuiApi.wheel=function(){openWheel()};
+  window.nuiApi.tombola=function(){goTab('shop');var t=0,iv=setInterval(function(){var b=document.getElementById('tbBox');if((b&&b.children.length)||++t>30){clearInterval(iv);if(b)b.scrollIntoView({behavior:'smooth',block:'start'})}},150)};
+  window.nuiApi.market=function(){goTab('market')};
+  window.nuiApi.discord=function(){window.open(DISCORD_URL,'_blank','noopener')};
+  window.nuiApi.event=function(i){var e=EVL[i];if(e&&e.fn)e.fn()};
+  window.nuiApi.marketHot=async function(){
+    if(!USER||!SB)return [];
+    if(Date.now()-HOTT<55000)return HOT;HOTT=Date.now();
+    var out=[];
+    try{
+      var a=await SB.from('auctions_v').select('*').order('end_at',{ascending:true}).limit(12);
+      (a.data||[]).filter(function(x){return x.status==='open'&&x.seller!==USER.id&&CBYID[x.card_id]&&new Date(x.end_at)>Date.now()}).slice(0,3).forEach(function(x){var c=CBYID[x.card_id];out.push({n:c.n,r:c.r,img:c.img,p:x.bid!=null?x.bid:x.start_price,end:x.end_at})});
+      var l=await SB.from('listings_v').select('*').order('created_at',{ascending:false}).limit(20);
+      (l.data||[]).filter(function(x){return x.seller!==USER.id&&CBYID[x.card_id]}).sort(function(p,q){return CBYID[q.card_id].r-CBYID[p.card_id].r}).slice(0,6).forEach(function(x){var c=CBYID[x.card_id];out.push({n:c.n,r:c.r,img:c.img,p:x.price})});
+    }catch(e){}
+    HOT=out;return out;
+  };
+  /* l'onglet ACCUEIL affiche le nouvel accueil */
+  function hubOn(){
+    if(nuiOff()||!USER)return;
+    var it=document.getElementById('intro');if(!it)return;
+    it.classList.add('hubon');
+    var f=document.getElementById('hubF');
+    if(!f){f=document.createElement('iframe');f.id='hubF';f.title='Accueil';f.src='nui/accueil.html?v=20261218';it.appendChild(f)}
+    else if(f.contentWindow&&f.contentWindow.hubRefresh)try{f.contentWindow.hubRefresh()}catch(e){}
+  }
+  window.hubOn=hubOn;
+  var st=document.createElement('style');
+  st.textContent='#intro.hubon>*:not(#hubF){display:none!important}#hubF{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent}';
+  document.head.appendChild(st);
+  var nb=document.querySelector('#nav [data-tab="intro"]');if(nb&&!nuiOff())nb.textContent=window.HCS_LANG==='en'?'HOME':'ACCUEIL';
+  var _go=goTab;goTab=function(t){_go(t);if(t==='intro')hubOn()};
+  var _ld=loadAll;loadAll=function(){var p=_ld.apply(this,arguments);Promise.resolve(p).then(function(){if(stage==='intro')hubOn()});return p};
 })();
 
 buildPack();
