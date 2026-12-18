@@ -2565,7 +2565,7 @@ async function loadAll(){
 async function startSession(user){
   USER=user;await loadConfig();await loadAll();
   try{var L0=serList().filter(function(n){return n!==3}),b0=null;L0.slice().reverse().some(function(n){if((STOCKS[n]||0)>0){b0=n;return true}});if(b0===null)b0=L0[L0.length-1];if(b0)SSEL=b0;buildPack()}catch(e){}
-  $('#auth').hidden=true;updPts();feedStart();checkAch();hcsBoot();try{SB.rpc('note_ip').then(function(){},function(){})}catch(e){}
+  $('#auth').hidden=true;updPts();feedStart();checkAch();hcsBoot();try{SB.rpc('note_ip').then(function(){},function(){})}catch(e){}try{window.hcsStatus&&window.hcsStatus()}catch(e){}
 }
 var XP=0,OBJT='obj',XPS={};
 
@@ -5273,6 +5273,233 @@ $('#gateMute').addEventListener('click',function(){
     var anchor=$('#cvSellRow');if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(row,anchor.nextSibling);
   }
 })();
+/* ===== SNATCH BÊTA (MAJ du 18/12/2026) : tournoi quotidien à 13h, calculé par le serveur ===== */
+(function(){
+  var RC=['#aeb4bc','#5b9bff','#F23220','#D4AF37','#fff1c9'],RNF=['Commune','Peu commune','Très rare','Légendaire','Mythique'],RNE=['Common','Uncommon','Very rare','Legendary','Mythic'];
+  var PN={A:['Agressif','Aggressive'],N:['Neutre','Neutral'],P:['Passif','Passive']};
+  var S={st:null,notes:null,team:[],plan:'N',tab:'t4',busy:false,filt:-1};
+  function en(){return window.HCS_LANG==='en'}
+  function T(fr,e){return en()?e:fr}
+  var css='#snx{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 0%,#1d2633 0%,#0b0f15 60%);color:#e9eef5;display:flex;flex-direction:column;font-family:inherit}'
+  +'#snx[hidden]{display:none}'
+  +'#snx .sx-h{display:flex;align-items:center;gap:10px;padding:12px 14px calc(10px);border-bottom:1px solid #ffffff14}'
+  +'#snx .sx-h b{font-size:20px;letter-spacing:.12em;color:#ffd36b}#snx .sx-h .bt{font-size:10px;font-weight:800;letter-spacing:.1em;background:#F23220;color:#fff;border-radius:6px;padding:2px 6px}'
+  +'#snx .sx-x{margin-left:auto;background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:4px 8px}'
+  +'#snx .sx-tabs{display:flex;gap:6px;padding:8px 12px}#snx .sx-tabs button{flex:1;background:#ffffff0d;border:1px solid #ffffff1a;color:#cfd6df;border-radius:10px;padding:8px 4px;font-weight:700;font-size:12.5px;letter-spacing:.06em;cursor:pointer}'
+  +'#snx .sx-tabs button.on{background:#ffd36b;color:#141a22;border-color:#ffd36b}'
+  +'#snx .sx-b{flex:1;overflow:auto;padding:4px 12px 90px;-webkit-overflow-scrolling:touch}'
+  +'#snx .sx-warn{background:#F2322022;border:1px solid #F2322066;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.35;margin:6px 0 10px}'
+  +'#snx .sx-card{background:#ffffff0b;border:1px solid #ffffff17;border-radius:14px;padding:12px;margin:8px 0}'
+  +'#snx .sx-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:3px 0}#snx .sx-row span:first-child{opacity:.7}'
+  +'#snx .sx-tier{font-size:22px;font-weight:800;letter-spacing:.06em}#snx .sx-sub{font-size:12px;opacity:.75}'
+  +'#snx .sx-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}'
+  +'#snx .sx-t{position:relative;aspect-ratio:5/7;border-radius:10px;border:2px solid var(--rc,#ffffff30);background:#1a212b center/cover no-repeat;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end}'
+  +'#snx .sx-t.empty{border-style:dashed;align-items:center;justify-content:center;font-size:12px;opacity:.6;cursor:default}'
+  +'#snx .sx-t .nm{width:100%;background:linear-gradient(transparent,#000d 40%);font-size:10.5px;font-weight:700;padding:14px 5px 4px;line-height:1.15}'
+  +'#snx .sx-t .nm i{display:block;font-style:normal;font-weight:500;opacity:.75;font-size:9.5px}'
+  +'#snx .sx-t .g{position:absolute;top:4px;right:4px;background:#000c;border-radius:6px;padding:1px 5px;font-size:12px;font-weight:800;color:#ffd36b}'
+  +'#snx .sx-t .g small{font-size:8px;opacity:.7;margin-right:2px}#snx .sx-t .f{position:absolute;top:4px;left:4px;font-size:14px}'
+  +'#snx .sx-t.sel{outline:3px solid #ffd36b;outline-offset:1px}#snx .sx-t.off{opacity:.35}'
+  +'#snx .sx-t .nb{position:absolute;top:4px;left:4px;background:#000c;border-radius:6px;padding:1px 5px;font-size:10px}'
+  +'#snx .sx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}'
+  +'#snx .sx-chips{display:flex;gap:6px;overflow:auto;margin:6px 0}#snx .sx-chips button{white-space:nowrap;background:#ffffff0d;border:1px solid #ffffff1a;color:#cfd6df;border-radius:20px;padding:5px 10px;font-size:12px;cursor:pointer}#snx .sx-chips button.on{background:#ffffff26;color:#fff}'
+  +'#snx .sx-plan{display:flex;gap:6px;margin:8px 0}#snx .sx-plan button{flex:1;background:#ffffff0d;border:1px solid #ffffff1a;color:#cfd6df;border-radius:10px;padding:8px 2px;font-size:12px;font-weight:700;cursor:pointer}#snx .sx-plan button.on{background:#5b9bff;color:#fff;border-color:#5b9bff}'
+  +'#snx .sx-go{width:100%;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:15px;letter-spacing:.06em;background:linear-gradient(#ffd36b,#d4a12a);color:#141a22;cursor:pointer;margin-top:6px}'
+  +'#snx .sx-go:disabled{opacity:.45;cursor:default}#snx .sx-go.red{background:#ffffff14;color:#fff;border:1px solid #ffffff2a}'
+  +'#snx .sx-m{border-top:1px solid #ffffff12;padding:8px 0;font-size:13px}#snx .sx-m .vs{display:flex;justify-content:space-between;gap:6px;font-weight:700}'
+  +'#snx .sx-m .vs .w{color:#ffd36b}#snx .sx-m .mp{font-size:11px;opacity:.7;margin-top:2px}#snx .sx-m .st{font-size:11.5px;margin-top:3px;color:#ff8a7a}'
+  +'#snx table{width:100%;border-collapse:collapse;font-size:13px}#snx td{padding:6px 4px;border-top:1px solid #ffffff10}#snx tr.me td{color:#ffd36b;font-weight:700}'
+  +'#snx .sx-help{font-size:12.5px;line-height:1.45;opacity:.9}#snx .sx-help b{color:#ffd36b}'
+  +'@media(min-width:900px){#snx .sx-b,#snx .sx-tabs{max-width:760px;margin:0 auto;width:100%}#snx .sx-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}';
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  var box=document.createElement('div');box.id='snx';box.hidden=true;document.body.appendChild(box);
+
+  function tierName(i){var n=(S.st&&S.st.cfg&&S.st.cfg.tiers)||['Platine','Diamant','Onyx','Champion'];return n[i]||''}
+  function maxR(i){var m=(S.st&&S.st.cfg&&S.st.cfg.max)||[0,1,2,4];return m[i]}
+  function gen(id){var n=S.notes&&S.notes[id];return n?n[0]:40}
+  function why(c,tier){
+    if(!c)return T('Inconnue','Unknown');
+    if(/^(sec|fight|equipe|frag|fusion|forge)-/.test(c.id)||c.t==='fight'||c.t==='equipe')return T('Spéciale','Special');
+    if(/sign/i.test(c.id))return T('Signée','Signed');
+    if(c.r>maxR(tier))return T('Trop rare','Too rare');
+    return '';
+  }
+  function team(c){return c.tm||String(c.f||'').split(' · ').slice(-1)[0]||''}
+  function forme(id){return S.st&&S.st.cfg&&S.st.cfg.forme_on&&(S.st.cfg.forme||[]).indexOf(id)>=0}
+  function tile(id,cls,extra){
+    var c=CBYID[id];if(!c)return '<div class="sx-t empty">?</div>';
+    var src='';try{src=imgSrc(c)}catch(e){}
+    return '<div class="sx-t '+(cls||'')+'" style="--rc:'+RC[c.r]+';'+(src?'background-image:url(\''+src+'\')':'')+'" '+(extra||'')+'>'
+      +'<span class="g"><small>GEN</small>'+gen(id)+'</span>'+(forme(id)?'<span class="f">🔥</span>':'')
+      +'<div class="nm">'+esc(c.n)+'<i>'+(en()?RNE:RNF)[c.r]+(team(c)?' · '+esc(team(c)):'')+'</i></div></div>';
+  }
+  function estimate(ids){
+    if(!ids.length)return 0;
+    var s=0,t={},coh=(S.st&&S.st.cfg&&S.st.cfg.coh)||[2,4,7],b=0;
+    ids.forEach(function(id){s+=gen(id);var c=CBYID[id],k=c?team(c):'';if(k&&!/^(agent libre|free agent|aucune)$/i.test(k))t[k]=(t[k]||0)+1;if(forme(id))b+=3});
+    Object.keys(t).forEach(function(k){if(t[k]>=2)b+=coh[Math.min(t[k],4)-2]});
+    return Math.round((s/ids.length+b)*10)/10;
+  }
+  function when(){
+    if(!S.st)return '';
+    var d=new Date(S.st.starts),now=new Date(),ms=d-now;
+    var day=d.toLocaleDateString(en()?'en-GB':'fr-FR',{weekday:'long'});
+    if(ms<=0)return T('En cours…','Running…');
+    var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
+    return (en()?day+' 1 pm · in ':day+' 13h · dans ')+(h?h+' h ':'')+m+' min';
+  }
+
+  async function load(){
+    var r=await SB.rpc('snatch_state');
+    if(r.error){toast(r.error.message);return false}
+    S.st=r.data;
+    if(!S.notes){var n=await SB.rpc('snatch_cards');if(!n.error)S.notes=n.data||{}}
+    return true;
+  }
+  function render(){
+    var en_=en(),h='<div class="sx-h"><b>SNATCH</b><span class="bt">'+T('BÊTA','BETA')+'</span><button class="sx-x" data-x="1" aria-label="Fermer">×</button></div>'
+      +'<div class="sx-tabs">'+[['t4',T('MON T4','MY T4')],['res',T('RÉSULTATS','RESULTS')],['top','TOP'],['help','?']].map(function(t){return '<button data-tab="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div class="sx-b">';
+    if(!S.st){box.innerHTML=h+'<p class="sx-sub">'+T('Chargement…','Loading…')+'</p></div>';return}
+    var s=S.st,fee=s.cfg.fee[s.tier],me=s.me;
+    h+='<div class="sx-warn">⚠ '+T('<b>SNATCH est en bêta.</b> En cas de bug, signale-le sur le Discord : chaque inscription est enregistrée et peut être rendue.','<b>SNATCH is in beta.</b> If something breaks, report it on Discord: every entry is recorded and can be refunded.')+'</div>';
+    if(!s.cfg.on)h+='<div class="sx-card">'+T('SNATCH est en pause pour le moment.','SNATCH is paused for now.')+'</div>';
+    if(S.tab==='t4'){
+      h+='<div class="sx-card"><div class="sx-sub">'+T('Prochain tournoi','Next tournament')+' · '+when()+'</div><div class="sx-tier">'+tierName(s.tier).toUpperCase()+'</div>'
+        +'<div class="sx-row"><span>'+T('Cartes autorisées','Allowed cards')+'</span><span>'+(maxR(s.tier)>=4?T('Tout sauf Secrètes','All but Secrets'):T('Jusqu\'à ','Up to ')+(en_?RNE:RNF)[maxR(s.tier)])+'</span></div>'
+        +'<div class="sx-row"><span>'+T('Inscription','Entry')+'</span><span>'+fmtPts(fee)+' pts</span></div>'
+        +'<div class="sx-row"><span>'+T('Cashprize du vainqueur','Winner prize')+'</span><span>'+fmtPts(s.prize)+' pts</span></div>'
+        +'<div class="sx-row"><span>'+T('Par match gagné','Per match won')+'</span><span>+'+fmtPts(s.cfg.win[s.tier])+' pts</span></div>'
+        +'<div class="sx-row"><span>'+T('Inscrits','Entrants')+'</span><span>'+s.n+'</span></div></div>';
+      if(me){
+        h+='<div class="sx-card"><b>'+T('Tu es inscrit ✓','You are in ✓')+'</b><div class="sx-sub">'+T('Tes 4 cartes sont bloquées jusqu\'au tournoi. Plan : ','Your 4 cards are locked until the tournament. Plan: ')+PN[me.plan][en_?1:0]+'</div>'
+          +'<div class="sx-slots">'+me.cards.map(function(id){return tile(id,'')}).join('')+'</div>'
+          +'<div class="sx-row"><span>'+T('Note de l\'équipe (estimée)','Team rating (estimate)')+'</span><span>'+estimate(me.cards)+'</span></div>'
+          +'<button class="sx-go red" data-unreg="1">'+T('SE DÉSINSCRIRE (remboursé)','LEAVE (refunded)')+'</button></div>';
+      }else{
+        var full=S.team.length===4;
+        h+='<div class="sx-card"><b>'+T('Choisis ton T4 !','Pick your T4!')+'</b><div class="sx-sub">'+T('4 joueurs qui se complètent. Une grosse carte augmente tes chances, mais si tu perds un match, le gagnant la prend.','4 players who fit together. A big card raises your odds, but if you lose a match the winner takes it.')+'</div>'
+          +'<div class="sx-slots">'+[0,1,2,3].map(function(i){return S.team[i]?tile(S.team[i],'sel','data-rm="'+esc(S.team[i])+'"'):'<div class="sx-t empty">'+(i+1)+'</div>'}).join('')+'</div>'
+          +'<div class="sx-row"><span>'+T('Note de l\'équipe (estimée)','Team rating (estimate)')+'</span><span>'+(S.team.length?estimate(S.team):'–')+'</span></div>'
+          +'<div class="sx-sub" style="margin-top:6px">'+T('Plan de jeu (Agressif bat Neutre, Neutre bat Passif, Passif bat Agressif)','Game plan (Aggressive beats Neutral, Neutral beats Passive, Passive beats Aggressive)')+'</div>'
+          +'<div class="sx-plan">'+['A','N','P'].map(function(p){return '<button data-plan="'+p+'" class="'+(S.plan===p?'on':'')+'">'+PN[p][en_?1:0]+'</button>'}).join('')+'</div>'
+          +'<button class="sx-go" data-reg="1" '+(full&&PTS>=fee&&s.cfg.on&&!S.busy?'':'disabled')+'>'+(full?T('S\'INSCRIRE · ','ENTER · ')+fmtPts(fee)+' pts':S.team.length+'/4')+'</button></div>';
+        var ids=Object.keys(INV).filter(function(id){return INV[id]>0&&CBYID[id]});
+        ids.sort(function(a,b){return gen(b)-gen(a)});
+        var ok=ids.filter(function(id){return !why(CBYID[id],s.tier)});
+        if(S.filt>=0)ok=ok.filter(function(id){return CBYID[id].r===S.filt});
+        h+='<div class="sx-chips">'+[[-1,T('Engageables','Eligible')]].concat([0,1,2,3,4].filter(function(r){return r<=maxR(s.tier)}).map(function(r){return [r,(en_?RNE:RNF)[r]]})).map(function(f){return '<button data-f="'+f[0]+'" class="'+(S.filt===f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div>'
+          +(ok.length?'<div class="sx-grid">'+ok.map(function(id){var on=S.team.indexOf(id)>=0;return tile(id,on?'sel':'','data-pick="'+esc(id)+'"')}).join('')+'</div>'
+            :'<p class="sx-sub">'+T('Aucune carte engageable à ce niveau.','No eligible card at this level.')+'</p>')
+          +'<p class="sx-sub" style="margin-top:10px">'+T('Pas engageables : Secrètes, signées, FORGÉES, fragments, cartes Équipe, exemplaires sous étui et N°1.','Not allowed: Secrets, signed, FORGED, fragments, Team cards, cased copies and N°1.')+'</p>';
+      }
+    }else if(S.tab==='res'){
+      var L=s.last;
+      if(!L){h+='<div class="sx-card">'+T('Pas encore de tournoi joué. Premier tournoi à 13h !','No tournament played yet. First one at 1 pm!')+'</div>'}
+      else{
+        var t=L.t,pl={};(L.players||[]).forEach(function(p){pl[p.u]=p});
+        var d=new Date(t.day+'T12:00:00').toLocaleDateString(en_?'en-GB':'fr-FR',{weekday:'long',day:'numeric',month:'long'});
+        h+='<div class="sx-card"><div class="sx-sub">'+d+' · '+tierName(t.tier)+'</div>';
+        if(t.status==='cancelled')h+='<b>'+T('Annulé : pas assez d\'inscrits. Tout a été rendu.','Cancelled: not enough entrants. Everything was refunded.')+'</b></div>';
+        else{
+          h+='<div class="sx-tier">🏆 '+esc(L.champ||'?')+'</div><div class="sx-row"><span>Cashprize</span><span>'+fmtPts(t.prize)+' pts</span></div></div>';
+          var mine=USER&&pl[USER.id];
+          if(mine){
+            var lc=mine.lost&&CBYID[mine.lost];
+            h+='<div class="sx-card"><b>'+T('Ton tournoi','Your tournament')+'</b><div class="sx-row"><span>'+T('Matchs gagnés','Matches won')+'</span><span>'+mine.wins+'</span></div>'
+              +'<div class="sx-row"><span>'+T('Gains','Winnings')+'</span><span>+'+fmtPts(mine.gain)+' pts</span></div>'
+              +(lc?'<div class="sx-row"><span>'+T('Carte perdue','Card lost')+'</span><span>'+esc(lc.n)+'</span></div>':'<div class="sx-row"><span>'+T('Carte perdue','Card lost')+'</span><span>'+T('aucune','none')+'</span></div>')+'</div>';
+          }
+          var rounds={};(L.matches||[]).forEach(function(m){(rounds[m.r]=rounds[m.r]||[]).push(m)});
+          var nr=Object.keys(rounds).length;
+          Object.keys(rounds).sort(function(a,b){return a-b}).forEach(function(r){
+            var lbl=+r===nr?T('Finale','Final'):+r===nr-1?T('Demi-finales','Semi-finals'):T('Tour ','Round ')+r;
+            h+='<div class="sx-card"><b>'+lbl+'</b>';
+            rounds[r].forEach(function(m){
+              var A=pl[m.a],B=m.b?pl[m.b]:null;
+              if(!B){h+='<div class="sx-m">'+esc(A?A.p:'?')+' · '+T('qualifié d\'office','bye')+'</div>';return}
+              var ms=m.maps||[],wa=ms.filter(function(x){return x.aw}).length,wb=ms.length-wa,c=CBYID[m.card];
+              h+='<div class="sx-m"><div class="vs"><span class="'+(m.w===m.a?'w':'')+'">'+esc(A.p)+'</span><span>'+wa+' - '+wb+'</span><span class="'+(m.w===m.b?'w':'')+'">'+esc(B.p)+'</span></div>'
+                +'<div class="mp">'+ms.map(function(x){return esc(x.mode)+' · '+esc(x.map)+' '+(x.aw?'◀':'▶')}).join(' &nbsp; ')+'</div>'
+                +(c?'<div class="st">⚡ '+esc((m.w===m.a?A:B).p)+' '+T('prend','takes')+' '+esc(c.n)+'</div>':'')+'</div>';
+            });
+            h+='</div>';
+          });
+        }
+      }
+    }else if(S.tab==='top'){
+      var lb=s.lb||{};
+      h+='<div class="sx-card"><b>'+T('Classement SNATCH','SNATCH ranking')+'</b><div class="sx-sub">'+T('3 pts par match gagné, 5 par titre','3 pts per match won, 5 per title')+'</div>';
+      if(!(lb.top||[]).length)h+='<p class="sx-sub">'+T('Personne n\'a encore joué.','Nobody has played yet.')+'</p>';
+      else h+='<table>'+lb.top.map(function(r){return '<tr class="'+(lb.me&&r.rk===lb.me.rk&&r.pts===lb.me.pts&&r.w===lb.me.w?'me':'')+'"><td>'+r.rk+'</td><td>'+esc(r.p)+'</td><td>'+r.w+' '+T('V','W')+(r.titles?' · '+r.titles+' 🏆':'')+'</td><td style="text-align:right">'+r.pts+'</td></tr>'}).join('')+'</table>';
+      if(lb.me)h+='<p class="sx-sub" style="margin-top:8px">'+T('Ta place : ','Your rank: ')+lb.me.rk+' · '+lb.me.pts+' pts</p>';
+      h+='</div>';
+    }else{
+      h+='<div class="sx-card sx-help">'+T(
+        '<b>Le principe.</b> Chaque jour à 13h, un tournoi à élimination directe. Tu inscris 4 cartes (ton T4) et tu paies l\'inscription. Pas besoin d\'être connecté : le serveur joue tout.<br><br>'
+        +'<b>Les matchs.</b> Bo3 : un mode objectif, un Slayer, puis un autre mode objectif. Plus la note (GEN) de ton équipe est haute, plus tu as de chances, mais rien n\'est joué d\'avance.<br><br>'
+        +'<b>Le vol.</b> Quand tu gagnes un match, tu prends la carte la plus rare de l\'adversaire. Quand tu perds, tu perds une carte et tu es éliminé. Tes autres cartes te sont rendues après le tournoi.<br><br>'
+        +'<b>Les bonus.</b> Cohésion : 2, 3 ou 4 cartes de la même équipe (+2, +4, +7). Compo 2 Slayer, 1 Objective, 1 Support (+4). Joueurs en forme 🔥 (+3). Chaque série a aussi sa map ou son mode préféré.<br><br>'
+        +'<b>Les niveaux.</b> Lundi et jeudi Platine (communes), mardi et vendredi Diamant (jusqu\'aux peu communes), mercredi et samedi Onyx (jusqu\'aux très rares), dimanche Champion (tout sauf Secrètes). Il faut au moins 4 inscrits, sinon tout est remboursé.<br><br>'
+        +'<b>Les gains.</b> Points à chaque match gagné, et cashprize pour le vainqueur.',
+        '<b>How it works.</b> Every day at 1 pm, a knockout tournament. Enter 4 cards (your T4) and pay the entry fee. No need to be online: the server plays everything.<br><br>'
+        +'<b>Matches.</b> Bo3: an objective mode, Slayer, then another objective mode. The higher your team rating (GEN), the better your odds, but nothing is decided in advance.<br><br>'
+        +'<b>The snatch.</b> Win a match and you take the rarest card of your opponent. Lose and you lose one card and you are out. Your other cards come back after the tournament.<br><br>'
+        +'<b>Bonuses.</b> Cohesion: 2, 3 or 4 cards from the same team (+2, +4, +7). 2 Slayer, 1 Objective, 1 Support lineup (+4). In-form players 🔥 (+3). Each series also has a favourite map or mode.<br><br>'
+        +'<b>Levels.</b> Mon and Thu Platinum (commons), Tue and Fri Diamond (up to uncommons), Wed and Sat Onyx (up to very rares), Sunday Champion (all but Secrets). At least 4 entrants, otherwise everything is refunded.<br><br>'
+        +'<b>Rewards.</b> Points for every match won, and a cash prize for the winner.')+'</div>';
+    }
+    box.innerHTML=h+'</div>';
+  }
+  box.addEventListener('click',async function(e){
+    var t=e.target.closest('[data-x],[data-tab],[data-pick],[data-rm],[data-plan],[data-reg],[data-unreg],[data-f]');if(!t)return;
+    if(t.dataset.x){box.hidden=true;return}
+    if(t.dataset.tab){S.tab=t.dataset.tab;render();return}
+    if(t.dataset.f!==undefined){S.filt=+t.dataset.f;render();return}
+    if(t.dataset.plan){S.plan=t.dataset.plan;render();return}
+    if(t.dataset.rm){S.team=S.team.filter(function(x){return x!==t.dataset.rm});render();return}
+    if(t.dataset.pick){var id=t.dataset.pick,i=S.team.indexOf(id);if(i>=0)S.team.splice(i,1);else if(S.team.length<4)S.team.push(id);render();return}
+    if(t.dataset.reg){
+      if(t.getAttribute('data-arm')!=='1'){t.setAttribute('data-arm','1');t.textContent=T('⚠ TU PEUX PERDRE UNE CARTE · CONFIRMER ?','⚠ YOU MAY LOSE A CARD · CONFIRM?');return}
+      S.busy=true;t.disabled=true;
+      var r=await SB.rpc('snatch_register',{p_cards:S.team,p_plan:S.plan});S.busy=false;
+      if(r.error){toast(r.error.message);render();return}
+      toast(T('Inscrit ! Rendez-vous à 13h.','You are in! See you at 1 pm.'));S.team=[];
+      try{await loadAll();updPts()}catch(x){}
+      await load();render();return;
+    }
+    if(t.dataset.unreg){
+      if(t.getAttribute('data-arm')!=='1'){t.setAttribute('data-arm','1');t.textContent=T('CONFIRMER LA DÉSINSCRIPTION ?','CONFIRM LEAVING?');return}
+      t.disabled=true;var u=await SB.rpc('snatch_unregister');
+      if(u.error){toast(u.error.message);render();return}
+      toast(T('Désinscrit, inscription remboursée.','You left, entry refunded.'));
+      try{await loadAll();updPts()}catch(x){}
+      await load();render();
+    }
+  });
+  window.snatchOpen=async function(){
+    if(!USER){toast(T('Connecte-toi pour jouer à SNATCH','Log in to play SNATCH'));return}
+    box.hidden=false;render();
+    if(await load()){if(S.st.last&&!S.st.me&&S.st.last.t&&Date.now()-new Date(S.st.last.t.ran_at||0)<6*3600000)S.tab='res';render()}
+  };
+  setInterval(function(){if(!box.hidden&&S.tab==='t4')render()},60000);
+  /* entrée dans le menu PLUS */
+  var _po=plusOpen;
+  plusOpen=function(){
+    var _is=icoSheet;
+    icoSheet=function(t,d,acts){icoSheet=_is;acts=[['⚔ SNATCH '+T('BÊTA','BETA'),function(){window.snatchOpen()}]].concat(acts);return _is(t,d,acts)};
+    try{return _po.apply(this,arguments)}finally{icoSheet=_is}
+  };
+  /* compte gelé : le jeu le dit à la connexion */
+  window.hcsStatus=async function(){
+    try{
+      var r=await SB.rpc('my_status');if(r.error||!r.data||!r.data.frozen)return;
+      var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;background:#0b0f15f2;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:16px;line-height:1.5';
+      o.innerHTML='<div><div style="font-size:42px">🧊</div><b style="font-size:20px">'+T('Compte gelé','Account frozen')+'</b><p>'+T('Ce compte a été gelé (plusieurs comptes détectés). Rien n\'est supprimé.<br>Contacte un admin sur le Discord du jeu.','This account has been frozen (multiple accounts detected). Nothing is deleted.<br>Contact an admin on the game Discord.')+'</p></div>';
+      document.body.appendChild(o);
+    }catch(e){}
+  };
+})();
+
 buildPack();
 initCaps();
 })();
