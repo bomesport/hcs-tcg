@@ -486,7 +486,7 @@ nav,.proto{display:none!important}
 
 var $=function(s){return document.querySelector(s)};
 var API=parent.nuiApi,H=null,cur=0,hs=0,NS=0;
-var IMG={1:'pk1.webp',2:'pk2.webp',4:'pk4.webp',6:'pk6.webp',7:'pk7.webp'},HUE={5:150,3:-40},PIMG={};
+var IMG={1:'pk1.webp',2:'pk2.webp',4:'pk4.webp',5:'pk5.webp',6:'pk6.webp',7:'pk7.webp'},HUE={5:150,3:-40},PIMG={};
 var PKP=(function(){var L=3.4,R=95,pts=[],n=22,i;for(i=0;i<=n;i++){pts.push((L+(R-L)*i/n).toFixed(2)+'% '+(i%2?'1.2%':'2.9%'))}for(i=n;i>=0;i--){pts.push((L+(R-L)*i/n).toFixed(2)+'% '+(i%2?'98.8%':'97.1%'))}return 'polygon('+pts.join(',')+')'})();
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fmt(v){return Math.round(v||0).toLocaleString('fr-FR')}
