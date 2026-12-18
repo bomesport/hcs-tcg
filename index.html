@@ -2539,7 +2539,7 @@ async function loadConfig(){
     else if(x.key==='items')CFG.items=x.value;
     else if(x.key==='series')CFG.series=x.value;
     else if(x.key==='market_fee')CFG.fee=+x.value;
-    else if(x.key==='cases')CFG.cases=x.value;else if(x.key==='gold')CFG.gold=x.value;else if(x.key==='sacrifice')CFG.sacrifice=x.value;else if(x.key==='boxes')CFG.boxes=x.value;else if(x.key==='tombola')CFG.tombola=x.value;
+    else if(x.key==='cases')CFG.cases=x.value;else if(x.key==='gold')CFG.gold=x.value;else if(x.key==='sacrifice')CFG.sacrifice=x.value;else if(x.key==='forge')CFG.forge=x.value;else if(x.key==='boxes')CFG.boxes=x.value;else if(x.key==='tombola')CFG.tombola=x.value;
   });
   updMid();
 }
@@ -2565,7 +2565,7 @@ async function loadAll(){
 async function startSession(user){
   USER=user;await loadConfig();await loadAll();
   try{var L0=serList().filter(function(n){return n!==3}),b0=null;L0.slice().reverse().some(function(n){if((STOCKS[n]||0)>0){b0=n;return true}});if(b0===null)b0=L0[L0.length-1];if(b0)SSEL=b0;buildPack()}catch(e){}
-  $('#auth').hidden=true;updPts();feedStart();checkAch();hcsBoot();
+  $('#auth').hidden=true;updPts();feedStart();checkAch();hcsBoot();try{SB.rpc('note_ip').then(function(){},function(){})}catch(e){}try{window.hcsStatus&&window.hcsStatus()}catch(e){}
 }
 var XP=0,OBJT='obj',XPS={};
 
@@ -2586,7 +2586,7 @@ function medalList(ids){
     return null}).filter(Boolean);
 }
 function isSec(c){return !!c&&String(c.id).indexOf('sec-')===0}
-function isHid(c){return !!c&&(String(c.id).indexOf('sec-')===0||c.v==='fight')}
+function isHid(c){return !!c&&(String(c.id).indexOf('sec-')===0||c.v==='fight'||c.v==='forge')}
 function serTxt(n,mp){return n>0?'N° '+String(n).padStart(2,'0')+'/'+mp:''}
 function mkPull(c,ser){
   var serial=c.maxPrint>0?(ser===undefined?'N° '+String(1+Math.floor(Math.random()*c.maxPrint)).padStart(2,'0')+'/'+c.maxPrint:serTxt(ser,c.maxPrint)):'';
@@ -3913,7 +3913,7 @@ FOILTXT4='<div class="pkx pkx4"><div class="pkx-fr"></div><div class="pkx-fr2"><
    MAJ 18 OCTOBRE : coffre (displays/cases scellés), GOLD, tombola,
    offres d'achat, scellés au marché, patchnote, bandeaux
    =================================================================== */
-var BOXI={},MYBOX=[],GOLD={},LEGLEFT={},TB=null,TBSEEN='',XTRA=[],HCS_VER='2026.11.14',GOLDDONE=0;
+var BOXI={},MYBOX=[],GOLD={},LEGLEFT={},TB=null,TBSEEN='',XTRA=[],HCS_VER='2026.12.18',GOLDDONE=0;
 try{TBSEEN=localStorage.getItem('hcs_tb')||''}catch(e){}
 var DISCORD_URL='https://discord.gg/yW7k9G96U';
 
@@ -4395,7 +4395,7 @@ function patchOpen(){
 }
 function seasonSplash(done){
   var P=PATCH3[window.HCS_LANG==='en'?'en':'fr'],sp=document.createElement('div');sp.id='seasonFx';
-  sp.innerHTML='<div class="sf-in"><img src="img/hcs.png" alt=""><b>'+esc(P.s.split(' · ')[0])+'</b><span class="notr">RETRO FR</span></div>';
+  sp.innerHTML='<div class="sf-in"><img src="img/hcs.png" alt=""><b>'+esc(P.s.split(' · ')[0])+'</b><span class="notr">HCS TCG 03</span></div>';
   document.body.appendChild(sp);
   setTimeout(function(){sp.classList.add('out')},2300);
   setTimeout(function(){sp.remove();if(done)done()},3000);
@@ -4475,16 +4475,16 @@ function legSm(n){var r=(RARE||[]).filter(function(x){return x.series===n&&x.kin
   };
   function secRow(c){
     var old=$('#cvSacRow');if(old)old.remove();
-    if(!c||!/^sec-/.test(c.id)||(INV[c.id]||0)<1)return;
-    var gain=(CFG.sacrifice&&CFG.sacrifice.pts)||100000;
+    if(!c||!/^(sec|forge)-/.test(c.id)||(INV[c.id]||0)<1)return;
+    var isF=/^forge-/.test(c.id),gain=isF?((CFG.forge&&CFG.forge.sacrifice)||50000):((CFG.sacrifice&&CFG.sacrifice.pts)||100000),lbl=isF?'SACRIFIER CETTE FORGÉE':'SACRIFIER CE SECRET';
     var row=document.createElement('div');row.id='cvSacRow';row.className='cv-act';
-    row.innerHTML='<button class="btn sac" id="cvSac" type="button">🕯 SACRIFIER CE SECRET · +'+fmtPts(gain)+' PTS</button>';
+    row.innerHTML='<button class="btn sac" id="cvSac" type="button">🕯 '+lbl+' · +'+fmtPts(gain)+' PTS</button>';
     var anchor=$('#cvSellRow');anchor.parentNode.insertBefore(row,anchor.nextSibling);
     var b=$('#cvSac');
     b.onclick=function(){
       if(b.getAttribute('data-arm')!=='1'){
         b.setAttribute('data-arm','1');b.textContent='⚠ DÉFINITIF · CARTE (ET ÉTUI) DÉTRUITS · CONFIRMER ?';
-        setTimeout(function(){if(b.isConnected){b.setAttribute('data-arm','0');b.textContent='🕯 SACRIFIER CE SECRET · +'+fmtPts(gain)+' PTS'}},4500);return;
+        setTimeout(function(){if(b.isConnected){b.setAttribute('data-arm','0');b.textContent='🕯 '+lbl+' · +'+fmtPts(gain)+' PTS'}},4500);return;
       }
       b.disabled=true;sacrifice(c);
     };
@@ -5033,26 +5033,30 @@ function icoSync(){
 function n1Own(id){return ((typeof COPIES!=='undefined'&&COPIES&&COPIES[id])||[]).some(function(x){return x.s===1})?1:0}
 function visDef(a){return (a||[]).filter(function(x){return !(x&&x.h)})}
 var PATCH3={
- fr:{t:'MAJ DU 14 NOVEMBRE',s:'NOUVELLE SÉRIE · RETRO FR',l:[
-  ['📼','Série RETRO FR','La scène française de 2000 à 2015 : 280 cartes, 19 Légendaires et 2 Mythiques signées.'],
-  ['🕵️','8 Secrets','VHS, Holo et 3 dessins Hand-Drawn. 3 exemplaires de chaque, pas un de plus.'],
-  ['🏅','Nouveaux défis','Objectifs, collections et défis d’équipe RETRO FR. Les anciens défis restent valables : ils sont simplement rangés.'],
-  ['🎯','Taux de drop','Légendaire : 1,25 % par booster (au lieu de 1,5 %). Secrets un peu plus rares. Les Légendaires Rétro existent en 60 exemplaires.'],
-  ['⏱️','Points de connexion','Tu peux laisser tes points s’accumuler 11 h de plus qu’avant.'],
-  ['🏪','Marché en grille','Les annonces s’affichent en vignettes avec leur prix. Un clic ouvre la fiche. Cases et displays épuisés : un bouton mène aux scellés en vente.'],
-  ['📷','Crédits photo','Plusieurs cartes retrouvent leur photo d’origine, signée AnnaYalahari.'],
-  ['🎨','Habillage rétro','Fond studio laser et pochette années 80 pendant toute la série.'],
+ fr:{t:'MAJ DU 18 DÉCEMBRE',s:'HCS TCG 03 · SNATCH BÊTA · NOUVELLE OUVERTURE',l:[
+  ['🆕','Série HCS TCG 03','185 cartes : pros et joueurs ranked, les équipes de la saison 6 de la HDC, les FRENCH CHAMPION et BoM Ascend.'],
+  ['⚔️','SNATCH (bêta)','Nouveau mode tournoi chaque jour à 13 h : inscris un T4 de 4 cartes, les duels se jouent tout seuls en Bo3. Le gagnant d’un duel prend une carte du perdant. Menu PLUS › SNATCH. C’est une bêta : en cas de bug, inscriptions et cartes sont rendues.'],
+  ['📦','Nouvel accueil et nouvelle ouverture','Un accueil tout neuf (collecte, roue, tombola, activité, marché) et des boosters en 3D : déchirure au doigt, display et case à renverser, sons de hits.'],
+  ['⚒️','FORGE','5 exemplaires d’une même Légendaire donnent 1 Mythique FORGÉE. Les 5 retournent dans les boosters. 3 FORGÉES max par carte, 1 forge par semaine. Une FORGÉE peut être sacrifiée pour 50 000 PTS.'],
+  ['🧩','Lqgend 5-peat FRAGMENTED','5 fragments Mythiques uniques, un par titre de sa série de 5. Réunis, ils forment une carte unique, et les fragments sont détruits pour de bon.'],
+  ['❄️','Secrets FROZEN','Des Secrets de Noël givrés se cachent dans TCG 03.'],
+  ['✨','GOLD GIRLZ','1 Légendaire GIRLZ suffit pour un GOLD (au lieu de 5 Légendaires), 5 Très rares GIRLZ aussi (au lieu de 25).'],
+  ['🏅','Rangs et niveaux réparés','Depuis le 20 octobre, les rangs ne se mettaient plus à jour. C’est réparé, et les bonus de niveau en retard sont versés.'],
+  ['🛡️','Comptes multiples','Plus de 3 comptes sur une même connexion : les comptes en trop ne peuvent plus échanger ni vendre. Des comptes de triche ont été gelés. Un souci ? Viens sur le Discord.'],
+  ['🎄','Noël','Le jeu passe en mode Noël jusqu’au 6 janvier.'],
   ['💬','Discord','Codes promo, annonces et tournois : rejoins le Discord !']
  ],ok:'C’EST PARTI !',dc:'REJOINDRE LE DISCORD',g:['🎁','PTS offerts','Cadeau de retour pour la sortie de la série, une seule fois par joueur.']},
- en:{t:'NOVEMBER 14 UPDATE',s:'NEW SERIES · RETRO FR',l:[
-  ['📼','RETRO FR series','The French scene from 2000 to 2015: 280 cards, 19 Legendaries and 2 signed Mythics.'],
-  ['🕵️','8 Secrets','VHS, Holo and 3 Hand-Drawn sketches. 3 copies of each, not one more.'],
-  ['🏅','New challenges','RETRO FR goals, collections and team challenges. Older challenges still count: they are just tucked away.'],
-  ['🎯','Drop rates','Legendary: 1.25% per booster (was 1.5%). Secrets are slightly rarer. Retro Legendaries exist in 60 copies.'],
-  ['⏱️','Login points','Your points can now pile up 11 hours longer than before.'],
-  ['🏪','Grid market','Listings show as tiles with their price. Tap one for details. Sold-out cases and displays: a button leads to sealed items for sale.'],
-  ['📷','Photo credits','Several cards get their original photo back, by AnnaYalahari.'],
-  ['🎨','Retro look','Laser studio background and 80s booster sleeve for the whole series.'],
+ en:{t:'DECEMBER 18 UPDATE',s:'HCS TCG 03 · SNATCH BETA · NEW OPENING',l:[
+  ['🆕','HCS TCG 03 series','185 cards: pros and ranked players, the HDC season 6 teams, the FRENCH CHAMPIONS and BoM Ascend.'],
+  ['⚔️','SNATCH (beta)','New daily tournament at 1 pm: enter a 4-card squad, duels play out on their own in Bo3. The winner of a duel takes one of the loser’s cards. Menu PLUS › SNATCH. It is a beta: if anything breaks, entries and cards are returned.'],
+  ['📦','New home and new opening','A brand new home screen (collect, wheel, raffle, activity, market) and 3D boosters: tear with your finger, displays and cases to tip over, hit sounds.'],
+  ['⚒️','FORGE','5 copies of the same Legendary make 1 FORGED Mythic. The 5 go back into the boosters. 3 FORGED max per card, 1 forge a week. A FORGED card can be sacrificed for 50,000 PTS.'],
+  ['🧩','Lqgend 5-peat FRAGMENTED','5 one-of-a-kind Mythic fragments, one per title of his 5-peat. Put together, they make a unique card, and the fragments are gone for good.'],
+  ['❄️','FROZEN Secrets','Frosted Christmas Secrets are hiding in TCG 03.'],
+  ['✨','GIRLZ GOLD','1 GIRLZ Legendary makes a GOLD (instead of 5 Legendaries), and so do 5 GIRLZ Very rares (instead of 25).'],
+  ['🏅','Ranks and levels fixed','Since October 20, ranks were no longer updating. It is fixed, and missed level bonuses are paid.'],
+  ['🛡️','Multiple accounts','More than 3 accounts on one connection: the extra accounts can no longer trade or sell. Cheating accounts have been frozen. A problem? Come to the Discord.'],
+  ['🎄','Christmas','The game is in Christmas mode until January 6.'],
   ['💬','Discord','Promo codes, news and tournaments: join the Discord!']
  ],ok:'LET’S GO!',dc:'JOIN THE DISCORD',g:['🎁','PTS for you','Welcome-back gift for the series launch, once per player.']}
 };
@@ -5133,6 +5137,560 @@ $('#gateGo').addEventListener('click',function(){
 $('#gateMute').addEventListener('click',function(){
   soundOn=false;var b=$('#snd');b.textContent='SON OFF';b.setAttribute('aria-pressed','false');$('#gate').hidden=true;
 });
+/* Effets de cartes MAJ décembre 2026 : GLASS (fragments), FROZEN (secrets de Noël), FUSION (carte réunie, éclats recollés à l'or).
+   Chargé à la fin de index.html, après les autres habillages de frontHTML. */
+(function(){
+  if(typeof frontHTML!=='function')return;
+  var css=''
+  +'.in.gl>:is(.f-top,.f-art,.f-name,.f-rar,.f-flav,.f-foot),.in.fz>:is(.f-top,.f-art,.f-name,.f-rar,.f-flav,.f-foot),.in.fu>:is(.f-top,.f-art,.f-name,.f-rar,.f-flav,.f-foot){position:relative;z-index:3}.in.gl>:is(.f-hv,.f-team,.f-cr,.f-no1),.in.fz>:is(.f-hv,.f-team,.f-cr,.f-no1),.in.fu>:is(.f-hv,.f-team,.f-cr,.f-no1){z-index:4}'
+  +'.in.gl>.fx,.in.fz>.fx,.in.fu>.fx{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;overflow:hidden}'
+  +'.in.gl{background:#05080c!important;box-shadow:inset 0 0 0 calc(var(--cw)*.012) rgba(255,255,255,.6),inset 0 0 calc(var(--cw)*.09) rgba(170,225,255,.45),0 0 14px rgba(160,220,255,.45)}'
+  +'.gl-sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,6,.62) 0,rgba(6,6,6,0) 24%,rgba(6,6,6,0) 50%,rgba(6,6,6,.86) 80%,#060606 100%),var(--img) center/cover no-repeat}'
+  +'.gl-svg,.fu-svg{position:absolute;inset:0;width:100%;height:100%}'
+  +'.gl-sheen{position:absolute;inset:0;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 30%,rgba(190,235,255,.25) 44%,rgba(255,255,255,.5) 50%,rgba(255,190,240,.22) 56%,transparent 70%);background-size:250% 100%;animation:glsh 6s ease-in-out infinite}'
+  +'@keyframes glsh{0%,100%{background-position:100% 0}50%{background-position:0 0}}'
+  +'.in.fz{box-shadow:inset 0 0 0 calc(var(--cw)*.012) rgba(220,245,255,.8),inset 0 0 calc(var(--cw)*.12) rgba(170,225,255,.55),0 0 16px rgba(150,215,255,.55)}'
+  +'.in.fz.full{filter:saturate(.7)}'
+  +'.fz-ice{position:absolute;inset:0;background:linear-gradient(180deg,rgba(150,210,255,.3),rgba(200,235,255,.1) 50%,rgba(120,190,255,.32));mix-blend-mode:soft-light}'
+  +'.fz-frost{position:absolute;inset:0;width:100%;height:100%}'
+  +'.fz-ic{position:absolute;left:0;top:0;width:100%;height:14%;filter:drop-shadow(0 2px 3px rgba(0,30,60,.5))}'
+  +'.fz-snow{position:absolute;inset:-20% 0 0;background-image:radial-gradient(circle,#fff 0 1.2px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.8) 0 .9px,transparent 1.3px),radial-gradient(circle,rgba(255,255,255,.7) 0 1.6px,transparent 2px);background-size:37px 41px,23px 29px,61px 53px;background-position:0 0,11px 7px,29px 19px;animation:fzs 9s linear infinite;opacity:.9}'
+  +'@keyframes fzs{to{background-position:8px 41px,3px 58px,19px 53px}}'
+  +'.fz-sp{position:absolute;width:9%;aspect-ratio:1;background:radial-gradient(circle,#fff 0 16%,transparent 20%),linear-gradient(90deg,transparent 46%,#fff 50%,transparent 54%),linear-gradient(0deg,transparent 46%,#fff 50%,transparent 54%);opacity:0;animation:fztw 2.8s infinite ease-in-out}'
+  +'@keyframes fztw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}'
+  +'.in.fu{box-shadow:inset 0 0 0 calc(var(--cw)*.016) #e8c45a,inset 0 0 calc(var(--cw)*.12) rgba(232,196,90,.55),0 0 22px rgba(232,196,90,.7)}'
+  +'.fu-glow{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(circle at 50% 40%,rgba(255,215,120,.28),transparent 60%);animation:fug 3.5s ease-in-out infinite}'
+  +'@keyframes fug{50%{opacity:.35}}'
+  +'.f-hv.gl{color:#cfefff}.f-hv.fz{color:#dff4ff}.f-hv.fu{color:#f3d27a}'
+  +'@media(prefers-reduced-motion:reduce){.gl-sheen,.fz-snow,.fz-sp,.fu-glow{animation:none}.fz-sp{opacity:.7}}';
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+  function rng(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646}}
+  function hash(t){var h=7;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h%2147483646+1}
+  /* fêlures rayonnantes depuis un point d'impact (repère 100 × 140) */
+  function cracks(id,ix,iy){
+    var r=rng(hash(id)),W=100,H=140,n=11,ang=[],i,k;
+    for(i=0;i<n;i++)ang.push((i+r()*.6)/n*Math.PI*2);
+    function edge(a){var dx=Math.cos(a),dy=Math.sin(a),t=Math.min(dx>0?(W-ix)/dx:dx<0?-ix/dx:1e9,dy>0?(H-iy)/dy:dy<0?-iy/dy:1e9);return [ix+dx*t,iy+dy*t]}
+    var rings=[.16+r()*.08,.4+r()*.12,.7+r()*.1],grid=ang.map(function(a){var e=edge(a),g=[[ix,iy]];rings.forEach(function(k){var j=(r()-.5)*4;g.push([ix+(e[0]-ix)*k+j,iy+(e[1]-iy)*k+j])});g.push(e);return g});
+    function ang2(c,a1){var a=Math.atan2(c[1]-iy,c[0]-ix);if(a<a1)a+=Math.PI*2;return a}
+    var polys=[],lines=[];
+    for(i=0;i<n;i++){var A=grid[i],B=grid[(i+1)%n];
+      for(k=0;k<A.length-1;k++){var p=[A[k],A[k+1],B[k+1],B[k]];
+        if(k===A.length-2){var a1=ang[i],a2=ang[(i+1)%n]+(i===n-1?Math.PI*2:0);var cs=[[0,0],[W,0],[W,H],[0,H]].filter(function(c){var a=ang2(c,a1);return a>a1&&a<a2}).sort(function(p,q){return ang2(p,a1)-ang2(q,a1)});p=[A[k],A[k+1]].concat(cs).concat([B[k+1],B[k]])}
+        polys.push({p:p,dx:(r()-.5)*3.4,dy:(r()-.5)*3.4,b:.9+r()*.25});
+      }
+      lines.push(A);
+    }
+    rings.forEach(function(_,ri){lines.push(grid.map(function(g){return g[ri+1]}).concat([grid[0][ri+1]]))});
+    return {polys:polys,lines:lines.map(function(l){return l.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ')})};
+  }
+  var IMPACT=[[30,40],[72,30],[50,70],[25,95],[75,100]];
+  function glassFx(d){
+    var m=/(\d)$/.exec(d.id||''),ix=IMPACT[m?(+m[1]-1)%5:0],c=cracks(d.id,ix[0],ix[1]);
+    var sh=c.polys.map(function(s){return '<div class="gl-sh" style="clip-path:polygon('+s.p.map(function(q){return (q[0]).toFixed(2)+'% '+(q[1]/1.4).toFixed(2)+'%'}).join(',')+');transform:translate('+s.dx.toFixed(2)+'%,'+s.dy.toFixed(2)+'%) scale(1.03);filter:brightness('+s.b.toFixed(2)+')"></div>'}).join('');
+    var ln=c.lines.map(function(l){return '<polyline points="'+l+'"/>'}).join('');
+    return '<div class="fx">'+sh+'<svg class="gl-svg" viewBox="0 0 100 140" preserveAspectRatio="none"><g fill="none" stroke="rgba(0,0,0,.55)" stroke-width=".9" stroke-linejoin="round">'+ln+'</g><g fill="none" stroke="rgba(235,248,255,.85)" stroke-width=".35" stroke-linejoin="round">'+ln+'</g><circle cx="'+ix[0]+'" cy="'+ix[1]+'" r="2" fill="rgba(255,255,255,.85)"/></svg><div class="gl-sheen"></div></div>';
+  }
+  function fusionFx(d){
+    var c=cracks(d.id,50,62),ln=c.lines.map(function(l){return '<polyline points="'+l+'"/>'}).join('');
+    return '<div class="fx"><svg class="fu-svg" viewBox="0 0 100 140" preserveAspectRatio="none"><g fill="none" stroke="#7a5a12" stroke-width="1.1" stroke-linejoin="round" opacity=".7">'+ln+'</g><g fill="none" stroke="#f3d27a" stroke-width=".55" stroke-linejoin="round">'+ln+'</g></svg><div class="fu-glow"></div></div>';
+  }
+  var fzN=0;
+  function frozenFx(d){
+    var id='fz'+(++fzN),r=rng(hash(d.id)),sp='',i,x=0,ic='M0,0 ';
+    for(i=0;i<6;i++)sp+='<i class="fz-sp" style="left:'+(8+r()*80).toFixed(1)+'%;top:'+(12+r()*65).toFixed(1)+'%;animation-delay:'+(r()*2.8).toFixed(2)+'s"></i>';
+    while(x<100){var w=3+r()*5,h=4+r()*(r()<.25?18:8);ic+='L'+(x+w/2).toFixed(1)+','+h.toFixed(1)+' L'+(x+w).toFixed(1)+',0 ';x+=w}
+    return '<div class="fx"><div class="fz-ice"></div><svg class="fz-frost" viewBox="0 0 100 140" preserveAspectRatio="none"><defs><filter id="'+id+'f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".09 .11" numOctaves="4" seed="'+(hash(d.id)%97)+'"/><feColorMatrix values="0 0 0 0 .9  0 0 0 0 .97  0 0 0 0 1  0 0 0 -1.9 1.45"/></filter><radialGradient id="'+id+'g" cx=".5" cy=".46" r=".72"><stop offset=".36" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="'+id+'m"><rect width="100" height="140" fill="url(#'+id+'g)"/></mask></defs><rect width="100" height="140" filter="url(#'+id+'f)" mask="url(#'+id+'m)"/></svg>'
+      +'<svg class="fz-ic" viewBox="0 0 100 22" preserveAspectRatio="none"><path d="'+ic+'Z" fill="rgba(235,248,255,.92)"/></svg><div class="fz-snow"></div>'+sp+'</div>';
+  }
+  var o=frontHTML;
+  frontHTML=function(d,sm){
+    var ne=d&&(d.ne||(CBYID[d.id]&&CBYID[d.id].ne));if(ne&&window.HCS_LANG==='en'){var e={};for(var k in d)e[k]=d[k];e.n=ne;d=e}
+    var h=o(d,sm),fx='',cls='',tag='';
+    if(d.v==='glass'){cls='gl';fx=glassFx(d);tag='<div class="f-hv gl"><span class="notr">◇ GLASS</span></div>'}
+    else if(d.v==='frozen'){cls='fz';fx=frozenFx(d);tag='<div class="f-hv fz"><span class="notr">❄ FROZEN</span></div>'}
+    else if(d.v==='fusion'){cls='fu';fx=fusionFx(d);tag='<div class="f-hv fu"><span class="notr">'+(window.HCS_LANG==='en'?'✦ REUNITED':'✦ RÉUNIE')+'</span></div>'}
+    else return h;
+    h=h.replace('class="in','class="in '+cls);
+    var a=h.indexOf('>',h.indexOf('class="in'));h=h.slice(0,a+1)+fx+h.slice(a+1);
+    var i=h.indexOf('</div><div class="holo">');
+    return i<0?h:h.slice(0,i)+tag+h.slice(i);
+  };
+})();
+/* FORGE (5 Légendaires identiques -> 1 Mythique FORGÉE) et réunion des fragments · MAJ du 18/12/2026 */
+(function(){
+  var css='.in.fo{box-shadow:inset 0 0 0 calc(var(--cw)*.016) #ff8a2a,inset 0 0 calc(var(--cw)*.14) rgba(255,110,20,.55),0 0 20px rgba(255,120,30,.7)}'
+  +'.in.fo>.fx{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;overflow:hidden}'
+  +'.in.fo>:is(.f-top,.f-art,.f-name,.f-rar,.f-flav,.f-foot){position:relative;z-index:3}.in.fo>:is(.f-hv,.f-team,.f-cr,.f-no1){z-index:4}'
+  +'.fo-heat{position:absolute;inset:0;mix-blend-mode:screen;background:linear-gradient(0deg,rgba(255,90,0,.42),rgba(255,160,40,.08) 45%,transparent 70%);animation:foh 2.6s ease-in-out infinite}'
+  +'.fo-sp{position:absolute;bottom:-4%;width:2.2%;aspect-ratio:1;border-radius:50%;background:#ffd27a;box-shadow:0 0 6px #ff8a2a;animation:fos 2.8s linear infinite}'
+  +'@keyframes foh{50%{opacity:.55}}@keyframes fos{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-110%);opacity:0}}'
+  +'.f-hv.fo{color:#ffb36b}@media(prefers-reduced-motion:reduce){.fo-heat,.fo-sp{animation:none}.fo-sp{display:none}}';
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  var o=frontHTML;
+  frontHTML=function(d,sm){
+    var h=o(d,sm);if(!d||d.v!=='forge')return h;
+    var sp='',i;for(i=0;i<7;i++)sp+='<i class="fo-sp" style="left:'+(6+i*13)+'%;animation-delay:'+(i*.4).toFixed(1)+'s"></i>';
+    h=h.replace('class="in','class="in fo');
+    var a=h.indexOf('>',h.indexOf('class="in'));h=h.slice(0,a+1)+'<div class="fx"><div class="fo-heat"></div>'+sp+'</div>'+h.slice(a+1);
+    var j=h.indexOf('</div><div class="holo">');
+    return j<0?h:h.slice(0,j)+'<div class="f-hv fo"><span class="notr">'+(window.HCS_LANG==='en'?'⚒ FORGED':'⚒ FORGÉE')+'</span></div>'+h.slice(j);
+  };
+  var _ov=openView;
+  openView=function(c){_ov.apply(this,arguments);try{forgeRow(c)}catch(e){}};
+  function arm(b,txt,go){
+    b.onclick=function(){
+      if(b.getAttribute('data-arm')!=='1'){b.setAttribute('data-arm','1');var t0=b.textContent;b.textContent=txt;setTimeout(function(){if(b.isConnected){b.setAttribute('data-arm','0');b.textContent=t0}},4500);return}
+      b.disabled=true;go();
+    };
+  }
+  async function done(r,msg){
+    if(r.error){toast(r.error.message);return false}
+    var cv=$('#cardView');if(cv)cv.hidden=true;
+    try{await loadAll();updPts();libRender()}catch(e){}
+    var c=CBYID[r.data.card];toast(msg+(c?' : '+c.n:''));
+    try{if(c)openView(c)}catch(e){}
+    return true;
+  }
+  function forgeRow(c){
+    var old=$('#cvForgeRow');if(old)old.remove();
+    if(!c)return;
+    var en=window.HCS_LANG==='en',row=null,need=(CFG.forge&&CFG.forge.need)||5,m=/^frag-(.+)-(\d)$/.exec(c.id);
+    if(c.r===3&&CBYID['forge-'+c.id]&&(INV[c.id]||0)>=need){
+      row=document.createElement('div');row.id='cvForgeRow';row.className='cv-act';
+      row.innerHTML='<button class="btn gold" id="cvForge" type="button">⚒ '+(en?'FORGE':'FORGER')+' · '+need+' → 1 '+(en?'MYTHIC':'MYTHIQUE')+'</button>';
+      var b=row.querySelector('button');
+      arm(b,en?'⚠ '+need+' COPIES DESTROYED · CONFIRM?':'⚠ '+need+' EXEMPLAIRES DÉTRUITS · CONFIRMER ?',async function(){
+        var r=await SB.rpc('forge_card',{p_card:c.id});if(!await done(r,en?'Forged':'Forgée')){b.disabled=false;b.setAttribute('data-arm','0')}
+      });
+    }else if(m){
+      var all=true;for(var i=1;i<=5;i++)if(!(INV['frag-'+m[1]+'-'+i]>0))all=false;
+      if(all&&CBYID['fusion-'+m[1]]){
+        row=document.createElement('div');row.id='cvForgeRow';row.className='cv-act';
+        row.innerHTML='<button class="btn gold" id="cvUnite" type="button">✦ '+(en?'PUT THE 5 FRAGMENTS TOGETHER':'RÉUNIR LES 5 FRAGMENTS')+'</button>';
+        var u=row.querySelector('button');
+        arm(u,en?'⚠ THE 5 FRAGMENTS ARE DESTROYED · CONFIRM?':'⚠ LES 5 FRAGMENTS SONT DÉTRUITS · CONFIRMER ?',async function(){
+          var r=await SB.rpc('unite_fragments',{p_set:m[1]});if(!await done(r,en?'Reunited':'Réunie')){u.disabled=false;u.setAttribute('data-arm','0')}
+        });
+      }
+    }
+    if(!row)return;
+    var anchor=$('#cvSellRow');if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(row,anchor.nextSibling);
+  }
+})();
+/* ===== SNATCH BÊTA (MAJ du 18/12/2026) : tournoi quotidien à 13h, calculé par le serveur ===== */
+(function(){
+  var RC=['#aeb4bc','#5b9bff','#F23220','#D4AF37','#fff1c9'],RNF=['Commune','Peu commune','Très rare','Légendaire','Mythique'],RNE=['Common','Uncommon','Very rare','Legendary','Mythic'];
+  var PN={A:['Agressif','Aggressive'],N:['Neutre','Neutral'],P:['Passif','Passive']};
+  var S={st:null,notes:null,team:[],plan:'N',tab:'t4',busy:false,filt:-1};
+  function en(){return window.HCS_LANG==='en'}
+  function T(fr,e){return en()?e:fr}
+  var css='#snx{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 0%,#1d2633 0%,#0b0f15 60%);color:#e9eef5;display:flex;flex-direction:column;font-family:inherit}'
+  +'#snx[hidden]{display:none}'
+  +'#snx .sx-h{display:flex;align-items:center;gap:10px;padding:12px 14px calc(10px);border-bottom:1px solid #ffffff14}'
+  +'#snx .sx-h b{font-size:20px;letter-spacing:.12em;color:#ffd36b}#snx .sx-h .bt{font-size:10px;font-weight:800;letter-spacing:.1em;background:#F23220;color:#fff;border-radius:6px;padding:2px 6px}'
+  +'#snx .sx-x{margin-left:auto;background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:4px 8px}'
+  +'#snx .sx-tabs{display:flex;gap:6px;padding:8px 12px}#snx .sx-tabs button{flex:1;background:#ffffff0d;border:1px solid #ffffff1a;color:#cfd6df;border-radius:10px;padding:8px 4px;font-weight:700;font-size:12.5px;letter-spacing:.06em;cursor:pointer}'
+  +'#snx .sx-tabs button.on{background:#ffd36b;color:#141a22;border-color:#ffd36b}'
+  +'#snx .sx-b{flex:1;overflow:auto;padding:4px 12px 90px;-webkit-overflow-scrolling:touch}'
+  +'#snx .sx-warn{background:#F2322022;border:1px solid #F2322066;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.35;margin:6px 0 10px}'
+  +'#snx .sx-card{background:#ffffff0b;border:1px solid #ffffff17;border-radius:14px;padding:12px;margin:8px 0}'
+  +'#snx .sx-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:3px 0}#snx .sx-row span:first-child{opacity:.7}'
+  +'#snx .sx-tier{font-size:22px;font-weight:800;letter-spacing:.06em}#snx .sx-sub{font-size:12px;opacity:.75}'
+  +'#snx .sx-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}'
+  +'#snx .sx-t{position:relative;aspect-ratio:5/7;border-radius:10px;border:2px solid var(--rc,#ffffff30);background:#1a212b center/cover no-repeat;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end}'
+  +'#snx .sx-t.empty{border-style:dashed;align-items:center;justify-content:center;font-size:12px;opacity:.6;cursor:default}'
+  +'#snx .sx-t .nm{width:100%;background:linear-gradient(transparent,#000d 40%);font-size:10.5px;font-weight:700;padding:14px 5px 4px;line-height:1.15}'
+  +'#snx .sx-t .nm i{display:block;font-style:normal;font-weight:500;opacity:.75;font-size:9.5px}'
+  +'#snx .sx-t .g{position:absolute;top:4px;right:4px;background:#000c;border-radius:6px;padding:1px 5px;font-size:12px;font-weight:800;color:#ffd36b}'
+  +'#snx .sx-t .g small{font-size:8px;opacity:.7;margin-right:2px}#snx .sx-t .f{position:absolute;top:4px;left:4px;font-size:14px}'
+  +'#snx .sx-t.sel{outline:3px solid #ffd36b;outline-offset:1px}#snx .sx-t.off{opacity:.35}'
+  +'#snx .sx-t .nb{position:absolute;top:4px;left:4px;background:#000c;border-radius:6px;padding:1px 5px;font-size:10px}'
+  +'#snx .sx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}'
+  +'#snx .sx-chips{display:flex;gap:6px;overflow:auto;margin:6px 0}#snx .sx-chips button{white-space:nowrap;background:#ffffff0d;border:1px solid #ffffff1a;color:#cfd6df;border-radius:20px;padding:5px 10px;font-size:12px;cursor:pointer}#snx .sx-chips button.on{background:#ffffff26;color:#fff}'
+  +'#snx .sx-plan{display:flex;gap:6px;margin:8px 0}#snx .sx-plan button{flex:1;background:#ffffff0d;border:1px solid #ffffff1a;color:#cfd6df;border-radius:10px;padding:8px 2px;font-size:12px;font-weight:700;cursor:pointer}#snx .sx-plan button.on{background:#5b9bff;color:#fff;border-color:#5b9bff}'
+  +'#snx .sx-go{width:100%;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:15px;letter-spacing:.06em;background:linear-gradient(#ffd36b,#d4a12a);color:#141a22;cursor:pointer;margin-top:6px}'
+  +'#snx .sx-go:disabled{opacity:.45;cursor:default}#snx .sx-go.red{background:#ffffff14;color:#fff;border:1px solid #ffffff2a}'
+  +'#snx .sx-m{border-top:1px solid #ffffff12;padding:8px 0;font-size:13px}#snx .sx-m .vs{display:flex;justify-content:space-between;gap:6px;font-weight:700}'
+  +'#snx .sx-m .vs .w{color:#ffd36b}#snx .sx-m .mp{font-size:11px;opacity:.7;margin-top:2px}#snx .sx-m .st{font-size:11.5px;margin-top:3px;color:#ff8a7a}'
+  +'#snx table{width:100%;border-collapse:collapse;font-size:13px}#snx td{padding:6px 4px;border-top:1px solid #ffffff10}#snx tr.me td{color:#ffd36b;font-weight:700}'
+  +'#snx .sx-help{font-size:12.5px;line-height:1.45;opacity:.9}#snx .sx-help b{color:#ffd36b}'
+  +'@media(min-width:900px){#snx .sx-b,#snx .sx-tabs{max-width:760px;margin:0 auto;width:100%}#snx .sx-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}';
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  var box=document.createElement('div');box.id='snx';box.hidden=true;document.body.appendChild(box);
+
+  function tierName(i){var n=(S.st&&S.st.cfg&&S.st.cfg.tiers)||['Platine','Diamant','Onyx','Champion'];return n[i]||''}
+  function maxR(i){var m=(S.st&&S.st.cfg&&S.st.cfg.max)||[0,1,2,4];return m[i]}
+  function gen(id){var n=S.notes&&S.notes[id];return n?n[0]:40}
+  function why(c,tier){
+    if(!c)return T('Inconnue','Unknown');
+    if(/^(sec|fight|equipe|frag|fusion|forge)-/.test(c.id)||c.t==='fight'||c.t==='equipe')return T('Spéciale','Special');
+    if(/sign/i.test(c.id))return T('Signée','Signed');
+    if(c.r>maxR(tier))return T('Trop rare','Too rare');
+    return '';
+  }
+  function team(c){return c.tm||String(c.f||'').split(' · ').slice(-1)[0]||''}
+  function forme(id){return S.st&&S.st.cfg&&S.st.cfg.forme_on&&(S.st.cfg.forme||[]).indexOf(id)>=0}
+  function tile(id,cls,extra){
+    var c=CBYID[id];if(!c)return '<div class="sx-t empty">?</div>';
+    var src='';try{src=imgSrc(c)}catch(e){}
+    return '<div class="sx-t '+(cls||'')+'" style="--rc:'+RC[c.r]+';'+(src?'background-image:url(\''+src+'\')':'')+'" '+(extra||'')+'>'
+      +'<span class="g"><small>GEN</small>'+gen(id)+'</span>'+(forme(id)?'<span class="f">🔥</span>':'')
+      +'<div class="nm">'+esc(c.n)+'<i>'+(en()?RNE:RNF)[c.r]+(team(c)?' · '+esc(team(c)):'')+'</i></div></div>';
+  }
+  function estimate(ids){
+    if(!ids.length)return 0;
+    var s=0,t={},coh=(S.st&&S.st.cfg&&S.st.cfg.coh)||[2,4,7],b=0;
+    ids.forEach(function(id){s+=gen(id);var c=CBYID[id],k=c?team(c):'';if(k&&!/^(agent libre|free agent|aucune)$/i.test(k))t[k]=(t[k]||0)+1;if(forme(id))b+=3});
+    Object.keys(t).forEach(function(k){if(t[k]>=2)b+=coh[Math.min(t[k],4)-2]});
+    return Math.round((s/ids.length+b)*10)/10;
+  }
+  function when(){
+    if(!S.st)return '';
+    var d=new Date(S.st.starts),now=new Date(),ms=d-now;
+    var day=d.toLocaleDateString(en()?'en-GB':'fr-FR',{weekday:'long'});
+    if(ms<=0)return T('En cours…','Running…');
+    var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
+    return (en()?day+' 1 pm · in ':day+' 13h · dans ')+(h?h+' h ':'')+m+' min';
+  }
+
+  async function load(){
+    var r=await SB.rpc('snatch_state');
+    if(r.error){toast(r.error.message);return false}
+    S.st=r.data;
+    if(!S.notes){var n=await SB.rpc('snatch_cards');if(!n.error)S.notes=n.data||{}}
+    return true;
+  }
+  function render(){
+    var en_=en(),h='<div class="sx-h"><b>SNATCH</b><span class="bt">'+T('BÊTA','BETA')+'</span><button class="sx-x" data-x="1" aria-label="Fermer">×</button></div>'
+      +'<div class="sx-tabs">'+[['t4',T('MON T4','MY T4')],['res',T('RÉSULTATS','RESULTS')],['top','TOP'],['help','?']].map(function(t){return '<button data-tab="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div class="sx-b">';
+    if(!S.st){box.innerHTML=h+'<p class="sx-sub">'+T('Chargement…','Loading…')+'</p></div>';return}
+    var s=S.st,fee=s.cfg.fee[s.tier],me=s.me;
+    h+='<div class="sx-warn">⚠ '+T('<b>SNATCH est en bêta.</b> En cas de bug, signale-le sur le Discord : chaque inscription est enregistrée et peut être rendue.','<b>SNATCH is in beta.</b> If something breaks, report it on Discord: every entry is recorded and can be refunded.')+'</div>';
+    if(!s.cfg.on)h+='<div class="sx-card">'+T('SNATCH est en pause pour le moment.','SNATCH is paused for now.')+'</div>';
+    if(S.tab==='t4'){
+      h+='<div class="sx-card"><div class="sx-sub">'+T('Prochain tournoi','Next tournament')+' · '+when()+'</div><div class="sx-tier">'+tierName(s.tier).toUpperCase()+'</div>'
+        +'<div class="sx-row"><span>'+T('Cartes autorisées','Allowed cards')+'</span><span>'+(maxR(s.tier)>=4?T('Tout sauf Secrètes','All but Secrets'):T('Jusqu\'à ','Up to ')+(en_?RNE:RNF)[maxR(s.tier)])+'</span></div>'
+        +'<div class="sx-row"><span>'+T('Inscription','Entry')+'</span><span>'+fmtPts(fee)+' pts</span></div>'
+        +'<div class="sx-row"><span>'+T('Cashprize du vainqueur','Winner prize')+'</span><span>'+fmtPts(s.prize)+' pts</span></div>'
+        +'<div class="sx-row"><span>'+T('Par match gagné','Per match won')+'</span><span>+'+fmtPts(s.cfg.win[s.tier])+' pts</span></div>'
+        +'<div class="sx-row"><span>'+T('Inscrits','Entrants')+'</span><span>'+s.n+'</span></div></div>';
+      if(me){
+        h+='<div class="sx-card"><b>'+T('Tu es inscrit ✓','You are in ✓')+'</b><div class="sx-sub">'+T('Tes 4 cartes sont bloquées jusqu\'au tournoi. Plan : ','Your 4 cards are locked until the tournament. Plan: ')+PN[me.plan][en_?1:0]+'</div>'
+          +'<div class="sx-slots">'+me.cards.map(function(id){return tile(id,'')}).join('')+'</div>'
+          +'<div class="sx-row"><span>'+T('Note de l\'équipe (estimée)','Team rating (estimate)')+'</span><span>'+estimate(me.cards)+'</span></div>'
+          +'<button class="sx-go red" data-unreg="1">'+T('SE DÉSINSCRIRE (remboursé)','LEAVE (refunded)')+'</button></div>';
+      }else{
+        var full=S.team.length===4;
+        h+='<div class="sx-card"><b>'+T('Choisis ton T4 !','Pick your T4!')+'</b><div class="sx-sub">'+T('4 joueurs qui se complètent. Une grosse carte augmente tes chances, mais si tu perds un match, le gagnant la prend.','4 players who fit together. A big card raises your odds, but if you lose a match the winner takes it.')+'</div>'
+          +'<div class="sx-slots">'+[0,1,2,3].map(function(i){return S.team[i]?tile(S.team[i],'sel','data-rm="'+esc(S.team[i])+'"'):'<div class="sx-t empty">'+(i+1)+'</div>'}).join('')+'</div>'
+          +'<div class="sx-row"><span>'+T('Note de l\'équipe (estimée)','Team rating (estimate)')+'</span><span>'+(S.team.length?estimate(S.team):'–')+'</span></div>'
+          +'<div class="sx-sub" style="margin-top:6px">'+T('Plan de jeu (Agressif bat Neutre, Neutre bat Passif, Passif bat Agressif)','Game plan (Aggressive beats Neutral, Neutral beats Passive, Passive beats Aggressive)')+'</div>'
+          +'<div class="sx-plan">'+['A','N','P'].map(function(p){return '<button data-plan="'+p+'" class="'+(S.plan===p?'on':'')+'">'+PN[p][en_?1:0]+'</button>'}).join('')+'</div>'
+          +'<button class="sx-go" data-reg="1" '+(full&&PTS>=fee&&s.cfg.on&&!S.busy?'':'disabled')+'>'+(full?T('S\'INSCRIRE · ','ENTER · ')+fmtPts(fee)+' pts':S.team.length+'/4')+'</button></div>';
+        var ids=Object.keys(INV).filter(function(id){return INV[id]>0&&CBYID[id]});
+        ids.sort(function(a,b){return gen(b)-gen(a)});
+        var ok=ids.filter(function(id){return !why(CBYID[id],s.tier)});
+        if(S.filt>=0)ok=ok.filter(function(id){return CBYID[id].r===S.filt});
+        h+='<div class="sx-chips">'+[[-1,T('Engageables','Eligible')]].concat([0,1,2,3,4].filter(function(r){return r<=maxR(s.tier)}).map(function(r){return [r,(en_?RNE:RNF)[r]]})).map(function(f){return '<button data-f="'+f[0]+'" class="'+(S.filt===f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div>'
+          +(ok.length?'<div class="sx-grid">'+ok.map(function(id){var on=S.team.indexOf(id)>=0;return tile(id,on?'sel':'','data-pick="'+esc(id)+'"')}).join('')+'</div>'
+            :'<p class="sx-sub">'+T('Aucune carte engageable à ce niveau.','No eligible card at this level.')+'</p>')
+          +'<p class="sx-sub" style="margin-top:10px">'+T('Pas engageables : Secrètes, signées, FORGÉES, fragments, cartes Équipe, exemplaires sous étui et N°1.','Not allowed: Secrets, signed, FORGED, fragments, Team cards, cased copies and N°1.')+'</p>';
+      }
+    }else if(S.tab==='res'){
+      var L=s.last;
+      if(!L){h+='<div class="sx-card">'+T('Pas encore de tournoi joué. Premier tournoi à 13h !','No tournament played yet. First one at 1 pm!')+'</div>'}
+      else{
+        var t=L.t,pl={};(L.players||[]).forEach(function(p){pl[p.u]=p});
+        var d=new Date(t.day+'T12:00:00').toLocaleDateString(en_?'en-GB':'fr-FR',{weekday:'long',day:'numeric',month:'long'});
+        h+='<div class="sx-card"><div class="sx-sub">'+d+' · '+tierName(t.tier)+'</div>';
+        if(t.status==='cancelled')h+='<b>'+T('Annulé : pas assez d\'inscrits. Tout a été rendu.','Cancelled: not enough entrants. Everything was refunded.')+'</b></div>';
+        else{
+          h+='<div class="sx-tier">🏆 '+esc(L.champ||'?')+'</div><div class="sx-row"><span>Cashprize</span><span>'+fmtPts(t.prize)+' pts</span></div></div>';
+          var mine=USER&&pl[USER.id];
+          if(mine){
+            var lc=mine.lost&&CBYID[mine.lost];
+            h+='<div class="sx-card"><b>'+T('Ton tournoi','Your tournament')+'</b><div class="sx-row"><span>'+T('Matchs gagnés','Matches won')+'</span><span>'+mine.wins+'</span></div>'
+              +'<div class="sx-row"><span>'+T('Gains','Winnings')+'</span><span>+'+fmtPts(mine.gain)+' pts</span></div>'
+              +(lc?'<div class="sx-row"><span>'+T('Carte perdue','Card lost')+'</span><span>'+esc(lc.n)+'</span></div>':'<div class="sx-row"><span>'+T('Carte perdue','Card lost')+'</span><span>'+T('aucune','none')+'</span></div>')+'</div>';
+          }
+          var rounds={};(L.matches||[]).forEach(function(m){(rounds[m.r]=rounds[m.r]||[]).push(m)});
+          var nr=Object.keys(rounds).length;
+          Object.keys(rounds).sort(function(a,b){return a-b}).forEach(function(r){
+            var lbl=+r===nr?T('Finale','Final'):+r===nr-1?T('Demi-finales','Semi-finals'):T('Tour ','Round ')+r;
+            h+='<div class="sx-card"><b>'+lbl+'</b>';
+            rounds[r].forEach(function(m){
+              var A=pl[m.a],B=m.b?pl[m.b]:null;
+              if(!B){h+='<div class="sx-m">'+esc(A?A.p:'?')+' · '+T('qualifié d\'office','bye')+'</div>';return}
+              var ms=m.maps||[],wa=ms.filter(function(x){return x.aw}).length,wb=ms.length-wa,c=CBYID[m.card];
+              h+='<div class="sx-m"><div class="vs"><span class="'+(m.w===m.a?'w':'')+'">'+esc(A.p)+'</span><span>'+wa+' - '+wb+'</span><span class="'+(m.w===m.b?'w':'')+'">'+esc(B.p)+'</span></div>'
+                +'<div class="mp">'+ms.map(function(x){return esc(x.mode)+' · '+esc(x.map)+' '+(x.aw?'◀':'▶')}).join(' &nbsp; ')+'</div>'
+                +(c?'<div class="st">⚡ '+esc((m.w===m.a?A:B).p)+' '+T('prend','takes')+' '+esc(c.n)+'</div>':'')+'</div>';
+            });
+            h+='</div>';
+          });
+        }
+      }
+    }else if(S.tab==='top'){
+      var lb=s.lb||{};
+      h+='<div class="sx-card"><b>'+T('Classement SNATCH','SNATCH ranking')+'</b><div class="sx-sub">'+T('3 pts par match gagné, 5 par titre','3 pts per match won, 5 per title')+'</div>';
+      if(!(lb.top||[]).length)h+='<p class="sx-sub">'+T('Personne n\'a encore joué.','Nobody has played yet.')+'</p>';
+      else h+='<table>'+lb.top.map(function(r){return '<tr class="'+(lb.me&&r.rk===lb.me.rk&&r.pts===lb.me.pts&&r.w===lb.me.w?'me':'')+'"><td>'+r.rk+'</td><td>'+esc(r.p)+'</td><td>'+r.w+' '+T('V','W')+(r.titles?' · '+r.titles+' 🏆':'')+'</td><td style="text-align:right">'+r.pts+'</td></tr>'}).join('')+'</table>';
+      if(lb.me)h+='<p class="sx-sub" style="margin-top:8px">'+T('Ta place : ','Your rank: ')+lb.me.rk+' · '+lb.me.pts+' pts</p>';
+      h+='</div>';
+    }else{
+      h+='<div class="sx-card sx-help">'+T(
+        '<b>Le principe.</b> Chaque jour à 13h, un tournoi à élimination directe. Tu inscris 4 cartes (ton T4) et tu paies l\'inscription. Pas besoin d\'être connecté : le serveur joue tout.<br><br>'
+        +'<b>Les matchs.</b> Bo3 : un mode objectif, un Slayer, puis un autre mode objectif. Plus la note (GEN) de ton équipe est haute, plus tu as de chances, mais rien n\'est joué d\'avance.<br><br>'
+        +'<b>Le vol.</b> Quand tu gagnes un match, tu prends la carte la plus rare de l\'adversaire. Quand tu perds, tu perds une carte et tu es éliminé. Tes autres cartes te sont rendues après le tournoi.<br><br>'
+        +'<b>Les bonus.</b> Cohésion : 2, 3 ou 4 cartes de la même équipe (+2, +4, +7). Compo 2 Slayer, 1 Objective, 1 Support (+4). Joueurs en forme 🔥 (+3). Chaque série a aussi sa map ou son mode préféré.<br><br>'
+        +'<b>Les niveaux.</b> Lundi et jeudi Platine (communes), mardi et vendredi Diamant (jusqu\'aux peu communes), mercredi et samedi Onyx (jusqu\'aux très rares), dimanche Champion (tout sauf Secrètes). Il faut au moins 4 inscrits, sinon tout est remboursé.<br><br>'
+        +'<b>Les gains.</b> Points à chaque match gagné, et cashprize pour le vainqueur.',
+        '<b>How it works.</b> Every day at 1 pm, a knockout tournament. Enter 4 cards (your T4) and pay the entry fee. No need to be online: the server plays everything.<br><br>'
+        +'<b>Matches.</b> Bo3: an objective mode, Slayer, then another objective mode. The higher your team rating (GEN), the better your odds, but nothing is decided in advance.<br><br>'
+        +'<b>The snatch.</b> Win a match and you take the rarest card of your opponent. Lose and you lose one card and you are out. Your other cards come back after the tournament.<br><br>'
+        +'<b>Bonuses.</b> Cohesion: 2, 3 or 4 cards from the same team (+2, +4, +7). 2 Slayer, 1 Objective, 1 Support lineup (+4). In-form players 🔥 (+3). Each series also has a favourite map or mode.<br><br>'
+        +'<b>Levels.</b> Mon and Thu Platinum (commons), Tue and Fri Diamond (up to uncommons), Wed and Sat Onyx (up to very rares), Sunday Champion (all but Secrets). At least 4 entrants, otherwise everything is refunded.<br><br>'
+        +'<b>Rewards.</b> Points for every match won, and a cash prize for the winner.')+'</div>';
+      h+='<div style="text-align:center;margin-top:8px"><button type="button" class="btn" onclick="window.snatchTuto&&window.snatchTuto()">'+T('REVOIR LE TUTO','SEE THE TUTORIAL')+'</button></div>';
+    }
+    box.innerHTML=h+'</div>';
+  }
+  box.addEventListener('click',async function(e){
+    var t=e.target.closest('[data-x],[data-tab],[data-pick],[data-rm],[data-plan],[data-reg],[data-unreg],[data-f]');if(!t)return;
+    if(t.dataset.x){box.hidden=true;return}
+    if(t.dataset.tab){S.tab=t.dataset.tab;render();return}
+    if(t.dataset.f!==undefined){S.filt=+t.dataset.f;render();return}
+    if(t.dataset.plan){S.plan=t.dataset.plan;render();return}
+    if(t.dataset.rm){S.team=S.team.filter(function(x){return x!==t.dataset.rm});render();return}
+    if(t.dataset.pick){var id=t.dataset.pick,i=S.team.indexOf(id);if(i>=0)S.team.splice(i,1);else if(S.team.length<4)S.team.push(id);render();return}
+    if(t.dataset.reg){
+      if(t.getAttribute('data-arm')!=='1'){t.setAttribute('data-arm','1');t.textContent=T('⚠ TU PEUX PERDRE UNE CARTE · CONFIRMER ?','⚠ YOU MAY LOSE A CARD · CONFIRM?');return}
+      S.busy=true;t.disabled=true;
+      var r=await SB.rpc('snatch_register',{p_cards:S.team,p_plan:S.plan});S.busy=false;
+      if(r.error){toast(r.error.message);render();return}
+      toast(T('Inscrit ! Rendez-vous à 13h.','You are in! See you at 1 pm.'));S.team=[];
+      try{await loadAll();updPts()}catch(x){}
+      await load();render();return;
+    }
+    if(t.dataset.unreg){
+      if(t.getAttribute('data-arm')!=='1'){t.setAttribute('data-arm','1');t.textContent=T('CONFIRMER LA DÉSINSCRIPTION ?','CONFIRM LEAVING?');return}
+      t.disabled=true;var u=await SB.rpc('snatch_unregister');
+      if(u.error){toast(u.error.message);render();return}
+      toast(T('Désinscrit, inscription remboursée.','You left, entry refunded.'));
+      try{await loadAll();updPts()}catch(x){}
+      await load();render();
+    }
+  });
+  window.snatchOpen=async function(){
+    if(!USER){toast(T('Connecte-toi pour jouer à SNATCH','Log in to play SNATCH'));return}
+    box.hidden=false;render();
+    if(await load()){if(S.st.last&&!S.st.me&&S.st.last.t&&Date.now()-new Date(S.st.last.t.ran_at||0)<6*3600000)S.tab='res';render()}
+  };
+  setInterval(function(){if(!box.hidden&&S.tab==='t4')render()},60000);
+  /* entrée dans le menu PLUS */
+  var _po=plusOpen;
+  plusOpen=function(){
+    var _is=icoSheet;
+    icoSheet=function(t,d,acts){icoSheet=_is;acts=[['⚔ SNATCH '+T('BÊTA','BETA'),function(){window.snatchOpen()}]].concat(acts);return _is(t,d,acts)};
+    try{return _po.apply(this,arguments)}finally{icoSheet=_is}
+  };
+  /* compte gelé : le jeu le dit à la connexion */
+  window.hcsStatus=async function(){
+    try{
+      var r=await SB.rpc('my_status');if(r.error||!r.data||!r.data.frozen)return;
+      var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;background:#0b0f15f2;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:16px;line-height:1.5';
+      o.innerHTML='<div><div style="font-size:42px">🧊</div><b style="font-size:20px">'+T('Compte gelé','Account frozen')+'</b><p>'+T('Ce compte a été gelé (plusieurs comptes détectés). Rien n\'est supprimé.<br>Contacte un admin sur le Discord du jeu.','This account has been frozen (multiple accounts detected). Nothing is deleted.<br>Contact an admin on the game Discord.')+'</p></div>';
+      document.body.appendChild(o);
+    }catch(e){}
+  };
+})();
+
+/* ===== Nouvelle ouverture 3D (nui/ouverture.html, même origine) ===== */
+(function(){
+  function stockOf(n){return STOCKS[n]||0}
+  function prOf(n){var o=SSEL;SSEL=n;var p=priceFor().booster;SSEL=o;return p}
+  window.nuiApi={
+    init:function(){
+      var L=serList(),series=L.map(function(n){return {n:n,name:serName(n),pr:prOf(n),st:stockOf(n)}});
+      var cur=Math.max(0,L.indexOf(SSEL));
+      return {series:series,cur:cur,pts:PTS,recycle:CFG.recycle||[],lang:(typeof LANG!=='undefined'?LANG:'fr')};
+    },
+    open:function(n,ser){
+      return new Promise(function(res,rej){
+        if(stockOf(ser)<n){rej(new Error('Pas assez de boosters en stock'));return}
+        SSEL=ser;
+        openPacks(n).then(function(r){
+          if(!r||r.error||!r.data){rej(new Error((r&&r.error&&r.error.message)||'Ouverture impossible'));return}
+          var packs=r.data;decStock(packs.length);
+          var all=[],out=packs.map(function(pk){var ps=pullsFrom([pk]);all=all.concat(ps);return {god:!!pk.god,cards:ps}});
+          markNew(all);
+          out.forEach(function(pk){pk.cards=pk.cards.map(function(p){return {id:p.id,n:p.n,r:p.r,team:p.t,img:p.img,v:p.v,serial:p.serial,isNew:p.isNew}})});
+          try{updPts()}catch(e){}
+          res({packs:out,pts:PTS});
+        },function(e){rej(e)});
+      });
+    },
+    shop:function(){nuiClose();goTab('shop')},
+    close:function(){nuiClose()}
+  };
+  function nuiClose(){
+    var o=document.getElementById('nuiOv');if(o)o.remove();
+    document.body.style.overflow='';
+    try{loadAll().then(function(){updPts();buildPack();checkAch()})}catch(e){}
+  }
+  window.nuiOpen=function(){
+    if(document.getElementById('nuiOv'))return;
+    var o=document.createElement('div');o.id='nuiOv';
+    o.style.cssText='position:fixed;inset:0;z-index:9000;background:#07090d';
+    o.innerHTML='<iframe src="nui/ouverture.html?v=20261218" style="border:0;width:100%;height:100%;display:block" allow="autoplay"></iframe>';
+    document.body.appendChild(o);document.body.style.overflow='hidden';
+  };
+})();
+
+/* ===== Ambiance de Noël (jusqu'au 6 janvier) ===== */
+(function(){
+  var end=new Date('2027-01-07T00:00:00+01:00');
+  window.hcsSnow=function(host,z){
+    if(new Date()>end)return;try{if(localStorage.getItem('noel_off'))return}catch(e){}
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var c=document.createElement('canvas');c.className='hcs-snow';c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:'+(z||50);
+    host.appendChild(c);var x=c.getContext('2d'),W,H,F=[],dpr=Math.min(2,window.devicePixelRatio||1);
+    function rs(){W=c.width=innerWidth*dpr;H=c.height=innerHeight*dpr;var n=Math.round(Math.min(90,innerWidth/9));while(F.length<n)F.push(mk(true));F.length=n}
+    function mk(any){return {x:Math.random()*W,y:any?Math.random()*H:-10,r:(.6+Math.random()*1.8)*dpr,v:(.25+Math.random()*.7)*dpr,w:Math.random()*6.28,a:.35+Math.random()*.5}}
+    rs();addEventListener('resize',rs);
+    (function f(){if(!c.isConnected)return;if(document.hidden){setTimeout(f,500);return}
+      x.clearRect(0,0,W,H);for(var i=0;i<F.length;i++){var p=F[i];p.y+=p.v;p.w+=.01;p.x+=Math.sin(p.w)*.35*dpr;if(p.y>H+5)F[i]=mk(false);x.globalAlpha=p.a;x.fillStyle='#fff';x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}
+      requestAnimationFrame(f)})();
+  };
+  if(new Date()<=end){
+    var st=document.createElement('style');
+    st.textContent='header::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:repeating-linear-gradient(90deg,#c8102e 0 18px,#f5c542 18px 22px,#1f7a3a 22px 40px,#f5c542 40px 44px);opacity:.85;pointer-events:none}header{position:relative}'
+      +'.noel-hat{display:inline-block;margin-left:6px;font-size:.9em}';
+    document.head.appendChild(st);
+    var br=document.querySelector('header .brand span');if(br){var h=document.createElement('span');h.className='noel-hat';h.textContent='🎄';br.appendChild(h)}
+    window.hcsSnow(document.body,40);
+  }
+})();
+
+/* l'ancien booster de l'accueil ouvre la nouvelle ouverture 3D */
+(function(){var pz=document.getElementById('packzone');if(!pz)return;
+  pz.addEventListener('pointerdown',function(e){try{if(localStorage.getItem('nui_off'))return}catch(_){}
+    if(stage!=='intro'||!window.nuiOpen)return;e.stopPropagation();e.preventDefault();window.nuiOpen()},true);
+})();
+
+/* ===== Nouvel accueil (nui/accueil.html dans l'onglet ACCUEIL) ===== */
+(function(){
+  function nuiOff(){try{return !!localStorage.getItem('nui_off')}catch(e){return false}}
+  var HOT=[],HOTT=0;
+  function events(){
+    var EN=window.HCS_LANG==='en';
+    var L=[{chip:EN?'NEW MODE · BETA':'NOUVEAU MODE · BÊTA',col:'#d9a8ff',h:'TCG <i>SNATCH</i>',p:EN?'Daily tournament at 1 pm · stake your cards, steal theirs':'Tournoi chaque jour à 13 h · mise tes cartes, vole celles des autres',b:EN?'PLAY':'JOUER',fn:function(){if(window.snatchOpen)window.snatchOpen()}}];
+    var mx=Math.max.apply(null,CFG.unlocked||[1]);
+    L.push({chip:EN?'NEW SERIES':'NOUVELLE SÉRIE',col:'#ffd27a',h:esc(serName(mx)).replace(/(\S+)$/,'<i>$1</i>'),p:EN?'Available now in the shop':'Disponible maintenant en boutique',b:EN?'SEE':'VOIR',img:'',fn:function(){SSEL=mx;var f=document.getElementById('hubF');if(f&&f.contentWindow.hubRefresh)f.contentWindow.hubRefresh()}});
+    try{if(typeof EV!=='undefined'&&EV.end>Date.now())L.push({chip:'BoM FIGHT',live:true,h:'OPEN <i>1V1</i>',p:EN?'Sign-ups are open':'Inscriptions ouvertes',b:EN?'SIGN UP':'S’INSCRIRE',img:'../'+EV.img,fn:function(){window.open(EV.form,'_blank','noopener')}})}catch(e){}
+    L.push({chip:EN?'COMMUNITY':'COMMUNAUTÉ',col:'#8fa8ff',h:EN?'JOIN THE <i>DISCORD</i>':'REJOINS LE <i>DISCORD</i>',p:EN?'Promo codes, news and tournaments':'Codes promo, annonces et tournois',b:EN?'JOIN':'REJOINDRE',fn:function(){window.open(DISCORD_URL,'_blank','noopener')}});
+    return L;
+  }
+  var EVL=[];
+  window.nuiApi.hub=function(){
+    var L=serList(),mx=Math.max.apply(null,CFG.unlocked||[1]),h=CFG.hourly||{rate:10,cap_hours:10};
+    EVL=events();
+    return {
+      series:L.map(function(n){var o=SSEL;SSEL=n;var p=priceFor().booster;SSEL=o;return {n:n,name:serName(n),pr:p,st:STOCKS[n]||0,isNew:n===mx&&n!==1}}),
+      cur:Math.max(0,L.indexOf(SSEL)),pts:PTS,streak:STREAK,
+      col:{pending:USER?hourPending():0,max:h.rate*hourCap()},
+      daily:{ready:!!USER&&dailyReady(),amount:(CFG.daily&&CFG.daily.amount)||100},
+      wheel:{ready:!!USER&&wheelReady()},
+      tombola:{hour:(CFG.tombola&&CFG.tombola.hour)||20},
+      events:EVL.map(function(e){return {chip:e.chip,col:e.col,live:e.live,h:e.h,p:e.p,b:e.b,img:e.img}}),
+      feed:(FEED||[]).map(function(f){var c=CBYID[f.card_id];return {pseudo:f.pseudo,card:c?c.n:f.card_id,r:f.rarity,god:!!f.god,at:f.created_at||f.at||f.ts,tag:isSec(c)?'SECRET':c&&c.v==='fight'?'BoM FIGHT':''}})
+    };
+  };
+  window.nuiApi.setSeries=function(n){SSEL=n;STOCK=STOCKS[n]||0};
+  function xBtns(){var out=[];['#giftBar','#sealBar','#goldBar'].forEach(function(q){var h=document.querySelector(q);if(!h||h.hidden)return;(h.tagName==='BUTTON'?[h]:Array.prototype.slice.call(h.querySelectorAll('button'))).forEach(function(bt){if(!bt.hidden&&bt.textContent.trim())out.push(bt)})});return out}
+  window.nuiApi.extras=function(){return xBtns().map(function(bt,i){return {i:i,label:(bt.innerText||bt.textContent).replace(/\s+/g,' ').trim(),gold:bt.classList.contains('gold'),off:!!bt.disabled}})};
+  window.nuiApi.extra=function(i){var bt=xBtns()[i];if(bt)bt.click()};
+  window.nuiApi.legal=function(){var p=document.querySelector('#intro .proto');return p?p.textContent.trim():''};
+  window.nuiApi.openNew=function(n){SSEL=n;window.nuiOpen()};
+  window.nuiApi.buy=function(n){SSEL=n;if(n===3){toast('Le booster BoM FIGHT n’est pas en vente.');return Promise.resolve()}return buyKind('booster').then(function(){updPts()})};
+  window.nuiApi.collect=function(){return collectHour().then(function(){updPts()})};
+  window.nuiApi.daily=function(){return claimDaily().then(function(){updPts()})};
+  window.nuiApi.wheel=function(){openWheel()};
+  window.nuiApi.tombola=function(){goTab('shop');var t=0,iv=setInterval(function(){var b=document.getElementById('tbBox');if((b&&b.children.length)||++t>30){clearInterval(iv);if(b)b.scrollIntoView({behavior:'smooth',block:'start'})}},150)};
+  window.nuiApi.market=function(){goTab('market')};
+  window.nuiApi.discord=function(){window.open(DISCORD_URL,'_blank','noopener')};
+  window.nuiApi.event=function(i){var e=EVL[i];if(e&&e.fn)e.fn()};
+  window.nuiApi.marketHot=async function(){
+    if(!USER||!SB)return [];
+    if(Date.now()-HOTT<55000)return HOT;HOTT=Date.now();
+    var out=[];
+    try{
+      var a=await SB.from('auctions_v').select('*').order('end_at',{ascending:true}).limit(12);
+      (a.data||[]).filter(function(x){return x.status==='open'&&x.seller!==USER.id&&CBYID[x.card_id]&&new Date(x.end_at)>Date.now()}).slice(0,3).forEach(function(x){var c=CBYID[x.card_id];out.push({n:c.n,r:c.r,img:c.img,p:x.bid!=null?x.bid:x.start_price,end:x.end_at})});
+      var l=await SB.from('listings_v').select('*').order('created_at',{ascending:false}).limit(20);
+      (l.data||[]).filter(function(x){return x.seller!==USER.id&&CBYID[x.card_id]}).sort(function(p,q){return CBYID[q.card_id].r-CBYID[p.card_id].r}).slice(0,6).forEach(function(x){var c=CBYID[x.card_id];out.push({n:c.n,r:c.r,img:c.img,p:x.price})});
+    }catch(e){}
+    HOT=out;return out;
+  };
+  /* l'onglet ACCUEIL affiche le nouvel accueil */
+  function hubOn(){
+    if(nuiOff()||!USER)return;
+    var it=document.getElementById('intro');if(!it)return;
+    it.classList.add('hubon');
+    var f=document.getElementById('hubF');
+    if(!f){f=document.createElement('iframe');f.id='hubF';f.title='Accueil';f.src='nui/accueil.html?v=20261218';it.appendChild(f)}
+    else if(f.contentWindow&&f.contentWindow.hubRefresh)try{f.contentWindow.hubRefresh()}catch(e){}
+  }
+  window.hubOn=hubOn;
+  var st=document.createElement('style');
+  st.textContent='#intro.hubon>*:not(#hubF){display:none!important}#hubF{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent}';
+  document.head.appendChild(st);
+  var nb=document.querySelector('#nav [data-tab="intro"]');if(nb&&!nuiOff())nb.textContent=window.HCS_LANG==='en'?'HOME':'ACCUEIL';
+  var _go=goTab;goTab=function(t){_go(t);if(t==='intro')hubOn()};
+  var _ld=loadAll;loadAll=function(){var p=_ld.apply(this,arguments);Promise.resolve(p).then(function(){if(stage==='intro')hubOn()});return p};
+})();
+
+/* ===== Tuto SNATCH (premier lancement) ===== */
+(function(){
+  var EN=function(){return window.HCS_LANG==='en'};
+  var STEPS=function(){return EN()?[
+    ['⚔️','WELCOME TO SNATCH','Every day at 1 pm, a tournament starts on its own. You enter, the server plays the matches, you check the results.'],
+    ['🃏','PICK YOUR T4','Choose 4 cards from your collection. Each card has a GEN rating: the higher, the stronger. The day sets which cards are allowed (Platinum, Diamond, Onyx, Champion).'],
+    ['🤝','SYNERGY','2 or more cards from the same team = cohesion bonus. A balanced squad (2 Slayer, 1 Objective, 1 Support) also gets a bonus. Pick a game plan: Aggressive, Neutral or Passive.'],
+    ['🎲','THE RISK','Each duel is a Bo3. The winner takes one card from the loser (the rarest one). A big card gives more chances to win… and more to lose. Only the champion keeps all 4.'],
+    ['🏆','THE REWARD','Points for every match won, a cash prize for the champion, and a SNATCH ranking. Beta: if anything breaks, entries and cards are returned.']
+  ]:[
+    ['⚔️','BIENVENUE DANS SNATCH','Chaque jour à 13 h, un tournoi se lance tout seul. Tu t’inscris, le serveur joue les matchs, tu viens voir les résultats.'],
+    ['🃏','CHOISIS TON T4','Prends 4 cartes de ta collection. Chaque carte a une note GEN : plus elle est haute, plus elle est forte. Le jour fixe les cartes autorisées (Platine, Diamant, Onyx, Champion).'],
+    ['🤝','LES AUTOMATISMES','2 cartes ou plus de la même équipe = bonus de cohésion. Un T4 équilibré (2 Slayer, 1 Objectif, 1 Support) a aussi un bonus. Choisis ton plan de jeu : Agressif, Neutre ou Passif.'],
+    ['🎲','LE RISQUE','Chaque duel est un Bo3. Le gagnant prend une carte au perdant (la plus rare). Une grosse carte donne plus de chances de gagner… et plus à perdre. Seul le champion garde ses 4 cartes.'],
+    ['🏆','LA RÉCOMPENSE','Des points pour chaque match gagné, un cashprize pour le champion et un classement SNATCH. Bêta : en cas de bug, inscriptions et cartes sont rendues.']
+  ]};
+  var st=document.createElement('style');
+  st.textContent='#snTuto{position:fixed;inset:0;z-index:10060;background:rgba(5,7,11,.88);display:grid;place-items:center;padding:20px}#snTuto[hidden]{display:none}'
+   +'#snTuto .tb{max-width:420px;width:100%;background:linear-gradient(180deg,#171a24,#0b0d13);border:1px solid #6b5a22;border-radius:14px;padding:22px 20px 16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}'
+   +'#snTuto .ti{font-size:44px;line-height:1}#snTuto h3{font-family:var(--display,Impact);letter-spacing:.08em;color:#f4d77a;margin:10px 0 8px;font-size:22px}'
+   +'#snTuto p{color:#ddd6c4;font-size:15px;line-height:1.45;margin:0 0 14px;min-height:88px}#snTuto .dt{display:flex;gap:6px;justify-content:center;margin-bottom:14px}'
+   +'#snTuto .dt i{width:7px;height:7px;border-radius:50%;background:#3a3d48}#snTuto .dt i.on{background:#f4d77a}#snTuto .ac{display:flex;gap:8px;justify-content:center}'
+   +'#snTuto button{font-family:var(--display,Impact);letter-spacing:.1em;font-size:15px;padding:10px 18px;border-radius:8px;border:1px solid #6b5a22;background:transparent;color:#cfc6ad;cursor:pointer}'
+   +'#snTuto button.go{background:linear-gradient(180deg,#fbe58e,#caa032);color:#241a04;border-color:#caa032}';
+  document.head.appendChild(st);
+  window.snatchTuto=function(){
+    var o=document.getElementById('snTuto');if(!o){o=document.createElement('div');o.id='snTuto';document.body.appendChild(o)}
+    var L=STEPS(),i=0;
+    function draw(){var s=L[i];o.innerHTML='<div class="tb"><div class="ti">'+s[0]+'</div><h3>'+s[1]+'</h3><p>'+s[2]+'</p><div class="dt">'+L.map(function(_,k){return '<i class="'+(k===i?'on':'')+'"></i>'}).join('')+'</div><div class="ac">'
+      +(i<L.length-1?'<button type="button" data-k="skip">'+(EN()?'SKIP':'PASSER')+'</button>':'')+'<button type="button" class="go" data-k="next">'+(i<L.length-1?(EN()?'NEXT':'SUIVANT'):(EN()?'LET’S GO':'C’EST PARTI'))+'</button></div></div>';
+      o.querySelector('[data-k=next]').onclick=function(){if(i<L.length-1){i++;draw()}else close()};
+      var sk=o.querySelector('[data-k=skip]');if(sk)sk.onclick=close}
+    function close(){o.hidden=true;try{localStorage.setItem('snatch_tuto','1')}catch(e){}}
+    o.hidden=false;draw();
+  };
+  var _so=window.snatchOpen;
+  window.snatchOpen=function(){var r=_so.apply(this,arguments);var seen=false;try{seen=!!localStorage.getItem('snatch_tuto')}catch(e){}if(!seen&&USER)window.snatchTuto();return r};
+})();
+
 buildPack();
 initCaps();
 })();
