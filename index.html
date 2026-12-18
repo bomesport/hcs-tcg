@@ -2539,7 +2539,7 @@ async function loadConfig(){
     else if(x.key==='items')CFG.items=x.value;
     else if(x.key==='series')CFG.series=x.value;
     else if(x.key==='market_fee')CFG.fee=+x.value;
-    else if(x.key==='cases')CFG.cases=x.value;else if(x.key==='gold')CFG.gold=x.value;else if(x.key==='sacrifice')CFG.sacrifice=x.value;else if(x.key==='boxes')CFG.boxes=x.value;else if(x.key==='tombola')CFG.tombola=x.value;
+    else if(x.key==='cases')CFG.cases=x.value;else if(x.key==='gold')CFG.gold=x.value;else if(x.key==='sacrifice')CFG.sacrifice=x.value;else if(x.key==='forge')CFG.forge=x.value;else if(x.key==='boxes')CFG.boxes=x.value;else if(x.key==='tombola')CFG.tombola=x.value;
   });
   updMid();
 }
@@ -2565,7 +2565,7 @@ async function loadAll(){
 async function startSession(user){
   USER=user;await loadConfig();await loadAll();
   try{var L0=serList().filter(function(n){return n!==3}),b0=null;L0.slice().reverse().some(function(n){if((STOCKS[n]||0)>0){b0=n;return true}});if(b0===null)b0=L0[L0.length-1];if(b0)SSEL=b0;buildPack()}catch(e){}
-  $('#auth').hidden=true;updPts();feedStart();checkAch();hcsBoot();
+  $('#auth').hidden=true;updPts();feedStart();checkAch();hcsBoot();try{SB.rpc('note_ip').then(function(){},function(){})}catch(e){}
 }
 var XP=0,OBJT='obj',XPS={};
 
@@ -2586,7 +2586,7 @@ function medalList(ids){
     return null}).filter(Boolean);
 }
 function isSec(c){return !!c&&String(c.id).indexOf('sec-')===0}
-function isHid(c){return !!c&&(String(c.id).indexOf('sec-')===0||c.v==='fight')}
+function isHid(c){return !!c&&(String(c.id).indexOf('sec-')===0||c.v==='fight'||c.v==='forge')}
 function serTxt(n,mp){return n>0?'N° '+String(n).padStart(2,'0')+'/'+mp:''}
 function mkPull(c,ser){
   var serial=c.maxPrint>0?(ser===undefined?'N° '+String(1+Math.floor(Math.random()*c.maxPrint)).padStart(2,'0')+'/'+c.maxPrint:serTxt(ser,c.maxPrint)):'';
@@ -3913,7 +3913,7 @@ FOILTXT4='<div class="pkx pkx4"><div class="pkx-fr"></div><div class="pkx-fr2"><
    MAJ 18 OCTOBRE : coffre (displays/cases scellés), GOLD, tombola,
    offres d'achat, scellés au marché, patchnote, bandeaux
    =================================================================== */
-var BOXI={},MYBOX=[],GOLD={},LEGLEFT={},TB=null,TBSEEN='',XTRA=[],HCS_VER='2026.11.14',GOLDDONE=0;
+var BOXI={},MYBOX=[],GOLD={},LEGLEFT={},TB=null,TBSEEN='',XTRA=[],HCS_VER='2026.12.18',GOLDDONE=0;
 try{TBSEEN=localStorage.getItem('hcs_tb')||''}catch(e){}
 var DISCORD_URL='https://discord.gg/yW7k9G96U';
 
@@ -4395,7 +4395,7 @@ function patchOpen(){
 }
 function seasonSplash(done){
   var P=PATCH3[window.HCS_LANG==='en'?'en':'fr'],sp=document.createElement('div');sp.id='seasonFx';
-  sp.innerHTML='<div class="sf-in"><img src="img/hcs.png" alt=""><b>'+esc(P.s.split(' · ')[0])+'</b><span class="notr">RETRO FR</span></div>';
+  sp.innerHTML='<div class="sf-in"><img src="img/hcs.png" alt=""><b>'+esc(P.s.split(' · ')[0])+'</b><span class="notr">HCS TCG 03</span></div>';
   document.body.appendChild(sp);
   setTimeout(function(){sp.classList.add('out')},2300);
   setTimeout(function(){sp.remove();if(done)done()},3000);
@@ -4475,16 +4475,16 @@ function legSm(n){var r=(RARE||[]).filter(function(x){return x.series===n&&x.kin
   };
   function secRow(c){
     var old=$('#cvSacRow');if(old)old.remove();
-    if(!c||!/^sec-/.test(c.id)||(INV[c.id]||0)<1)return;
-    var gain=(CFG.sacrifice&&CFG.sacrifice.pts)||100000;
+    if(!c||!/^(sec|forge)-/.test(c.id)||(INV[c.id]||0)<1)return;
+    var isF=/^forge-/.test(c.id),gain=isF?((CFG.forge&&CFG.forge.sacrifice)||60000):((CFG.sacrifice&&CFG.sacrifice.pts)||100000),lbl=isF?'SACRIFIER CETTE FORGÉE':'SACRIFIER CE SECRET';
     var row=document.createElement('div');row.id='cvSacRow';row.className='cv-act';
-    row.innerHTML='<button class="btn sac" id="cvSac" type="button">🕯 SACRIFIER CE SECRET · +'+fmtPts(gain)+' PTS</button>';
+    row.innerHTML='<button class="btn sac" id="cvSac" type="button">🕯 '+lbl+' · +'+fmtPts(gain)+' PTS</button>';
     var anchor=$('#cvSellRow');anchor.parentNode.insertBefore(row,anchor.nextSibling);
     var b=$('#cvSac');
     b.onclick=function(){
       if(b.getAttribute('data-arm')!=='1'){
         b.setAttribute('data-arm','1');b.textContent='⚠ DÉFINITIF · CARTE (ET ÉTUI) DÉTRUITS · CONFIRMER ?';
-        setTimeout(function(){if(b.isConnected){b.setAttribute('data-arm','0');b.textContent='🕯 SACRIFIER CE SECRET · +'+fmtPts(gain)+' PTS'}},4500);return;
+        setTimeout(function(){if(b.isConnected){b.setAttribute('data-arm','0');b.textContent='🕯 '+lbl+' · +'+fmtPts(gain)+' PTS'}},4500);return;
       }
       b.disabled=true;sacrifice(c);
     };
@@ -5033,26 +5033,24 @@ function icoSync(){
 function n1Own(id){return ((typeof COPIES!=='undefined'&&COPIES&&COPIES[id])||[]).some(function(x){return x.s===1})?1:0}
 function visDef(a){return (a||[]).filter(function(x){return !(x&&x.h)})}
 var PATCH3={
- fr:{t:'MAJ DU 14 NOVEMBRE',s:'NOUVELLE SÉRIE · RETRO FR',l:[
-  ['📼','Série RETRO FR','La scène française de 2000 à 2015 : 280 cartes, 19 Légendaires et 2 Mythiques signées.'],
-  ['🕵️','8 Secrets','VHS, Holo et 3 dessins Hand-Drawn. 3 exemplaires de chaque, pas un de plus.'],
-  ['🏅','Nouveaux défis','Objectifs, collections et défis d’équipe RETRO FR. Les anciens défis restent valables : ils sont simplement rangés.'],
-  ['🎯','Taux de drop','Légendaire : 1,25 % par booster (au lieu de 1,5 %). Secrets un peu plus rares. Les Légendaires Rétro existent en 60 exemplaires.'],
-  ['⏱️','Points de connexion','Tu peux laisser tes points s’accumuler 11 h de plus qu’avant.'],
-  ['🏪','Marché en grille','Les annonces s’affichent en vignettes avec leur prix. Un clic ouvre la fiche. Cases et displays épuisés : un bouton mène aux scellés en vente.'],
-  ['📷','Crédits photo','Plusieurs cartes retrouvent leur photo d’origine, signée AnnaYalahari.'],
-  ['🎨','Habillage rétro','Fond studio laser et pochette années 80 pendant toute la série.'],
+ fr:{t:'MAJ DU 18 DÉCEMBRE',s:'NOUVELLE SÉRIE · HCS TCG 03',l:[
+  ['🆕','Série HCS TCG 03','185 cartes : pros et joueurs ranked, les équipes de la saison 6 de la HDC, les FRENCH CHAMPION et BoM Ascend.'],
+  ['🧩','Lqgend 5-peat FRAGMENTED','5 fragments Mythiques uniques, un par titre de sa série de 5. Réunis, ils forment une carte unique, et les fragments sont détruits pour de bon.'],
+  ['⚒️','FORGE','5 exemplaires d’une même Légendaire donnent 1 Mythique FORGÉE. Les 5 retournent dans les boosters. 3 FORGÉES max par carte, 1 forge par semaine. Une FORGÉE peut être sacrifiée pour 60 000 PTS.'],
+  ['❄️','Secrets FROZEN','Des Secrets de Noël givrés se cachent dans TCG 03.'],
+  ['✨','GOLD GIRLZ','1 Légendaire GIRLZ suffit pour un GOLD (au lieu de 5 Légendaires), 5 Très rares GIRLZ aussi (au lieu de 25).'],
+  ['🏅','Rangs et niveaux réparés','Depuis le 20 octobre, les rangs ne se mettaient plus à jour. C’est réparé, et les bonus de niveau en retard sont versés.'],
+  ['🛡️','Comptes multiples','Trop de comptes sur une même connexion : les comptes en trop ne peuvent plus échanger ni vendre. Un souci ? Viens sur le Discord.'],
   ['💬','Discord','Codes promo, annonces et tournois : rejoins le Discord !']
  ],ok:'C’EST PARTI !',dc:'REJOINDRE LE DISCORD',g:['🎁','PTS offerts','Cadeau de retour pour la sortie de la série, une seule fois par joueur.']},
- en:{t:'NOVEMBER 14 UPDATE',s:'NEW SERIES · RETRO FR',l:[
-  ['📼','RETRO FR series','The French scene from 2000 to 2015: 280 cards, 19 Legendaries and 2 signed Mythics.'],
-  ['🕵️','8 Secrets','VHS, Holo and 3 Hand-Drawn sketches. 3 copies of each, not one more.'],
-  ['🏅','New challenges','RETRO FR goals, collections and team challenges. Older challenges still count: they are just tucked away.'],
-  ['🎯','Drop rates','Legendary: 1.25% per booster (was 1.5%). Secrets are slightly rarer. Retro Legendaries exist in 60 copies.'],
-  ['⏱️','Login points','Your points can now pile up 11 hours longer than before.'],
-  ['🏪','Grid market','Listings show as tiles with their price. Tap one for details. Sold-out cases and displays: a button leads to sealed items for sale.'],
-  ['📷','Photo credits','Several cards get their original photo back, by AnnaYalahari.'],
-  ['🎨','Retro look','Laser studio background and 80s booster sleeve for the whole series.'],
+ en:{t:'DECEMBER 18 UPDATE',s:'NEW SERIES · HCS TCG 03',l:[
+  ['🆕','HCS TCG 03 series','185 cards: pros and ranked players, the HDC season 6 teams, the FRENCH CHAMPIONS and BoM Ascend.'],
+  ['🧩','Lqgend 5-peat FRAGMENTED','5 one-of-a-kind Mythic fragments, one per title of his 5-peat. Put together, they make a unique card, and the fragments are gone for good.'],
+  ['⚒️','FORGE','5 copies of the same Legendary make 1 FORGED Mythic. The 5 go back into the boosters. 3 FORGED max per card, 1 forge a week. A FORGED card can be sacrificed for 60,000 PTS.'],
+  ['❄️','FROZEN Secrets','Frosted Christmas Secrets are hiding in TCG 03.'],
+  ['✨','GIRLZ GOLD','1 GIRLZ Legendary makes a GOLD (instead of 5 Legendaries), and so do 5 GIRLZ Very rares (instead of 25).'],
+  ['🏅','Ranks and levels fixed','Since October 20, ranks were no longer updating. It is fixed, and missed level bonuses are paid.'],
+  ['🛡️','Multiple accounts','Too many accounts on one connection: the extra accounts can no longer trade or sell. A problem? Come to the Discord.'],
   ['💬','Discord','Promo codes, news and tournaments: join the Discord!']
  ],ok:'LET’S GO!',dc:'JOIN THE DISCORD',g:['🎁','PTS for you','Welcome-back gift for the series launch, once per player.']}
 };
@@ -5213,6 +5211,67 @@ $('#gateMute').addEventListener('click',function(){
     var i=h.indexOf('</div><div class="holo">');
     return i<0?h:h.slice(0,i)+tag+h.slice(i);
   };
+})();
+/* FORGE (5 Légendaires identiques -> 1 Mythique FORGÉE) et réunion des fragments · MAJ du 18/12/2026 */
+(function(){
+  var css='.in.fo{box-shadow:inset 0 0 0 calc(var(--cw)*.016) #ff8a2a,inset 0 0 calc(var(--cw)*.14) rgba(255,110,20,.55),0 0 20px rgba(255,120,30,.7)}'
+  +'.in.fo>.fx{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;overflow:hidden}'
+  +'.in.fo>:is(.f-top,.f-art,.f-name,.f-rar,.f-flav,.f-foot){position:relative;z-index:3}.in.fo>:is(.f-hv,.f-team,.f-cr,.f-no1){z-index:4}'
+  +'.fo-heat{position:absolute;inset:0;mix-blend-mode:screen;background:linear-gradient(0deg,rgba(255,90,0,.42),rgba(255,160,40,.08) 45%,transparent 70%);animation:foh 2.6s ease-in-out infinite}'
+  +'.fo-sp{position:absolute;bottom:-4%;width:2.2%;aspect-ratio:1;border-radius:50%;background:#ffd27a;box-shadow:0 0 6px #ff8a2a;animation:fos 2.8s linear infinite}'
+  +'@keyframes foh{50%{opacity:.55}}@keyframes fos{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-110%);opacity:0}}'
+  +'.f-hv.fo{color:#ffb36b}@media(prefers-reduced-motion:reduce){.fo-heat,.fo-sp{animation:none}.fo-sp{display:none}}';
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  var o=frontHTML;
+  frontHTML=function(d,sm){
+    var h=o(d,sm);if(!d||d.v!=='forge')return h;
+    var sp='',i;for(i=0;i<7;i++)sp+='<i class="fo-sp" style="left:'+(6+i*13)+'%;animation-delay:'+(i*.4).toFixed(1)+'s"></i>';
+    h=h.replace('class="in','class="in fo');
+    var a=h.indexOf('>',h.indexOf('class="in'));h=h.slice(0,a+1)+'<div class="fx"><div class="fo-heat"></div>'+sp+'</div>'+h.slice(a+1);
+    var j=h.indexOf('</div><div class="holo">');
+    return j<0?h:h.slice(0,j)+'<div class="f-hv fo"><span class="notr">'+(window.HCS_LANG==='en'?'⚒ FORGED':'⚒ FORGÉE')+'</span></div>'+h.slice(j);
+  };
+  var _ov=openView;
+  openView=function(c){_ov.apply(this,arguments);try{forgeRow(c)}catch(e){}};
+  function arm(b,txt,go){
+    b.onclick=function(){
+      if(b.getAttribute('data-arm')!=='1'){b.setAttribute('data-arm','1');var t0=b.textContent;b.textContent=txt;setTimeout(function(){if(b.isConnected){b.setAttribute('data-arm','0');b.textContent=t0}},4500);return}
+      b.disabled=true;go();
+    };
+  }
+  async function done(r,msg){
+    if(r.error){toast(r.error.message);return false}
+    var cv=$('#cardView');if(cv)cv.hidden=true;
+    try{await loadAll();updPts();libRender()}catch(e){}
+    var c=CBYID[r.data.card];toast(msg+(c?' : '+c.n:''));
+    try{if(c)openView(c)}catch(e){}
+    return true;
+  }
+  function forgeRow(c){
+    var old=$('#cvForgeRow');if(old)old.remove();
+    if(!c)return;
+    var en=window.HCS_LANG==='en',row=null,need=(CFG.forge&&CFG.forge.need)||5,m=/^frag-(.+)-(\d)$/.exec(c.id);
+    if(c.r===3&&CBYID['forge-'+c.id]&&(INV[c.id]||0)>=need){
+      row=document.createElement('div');row.id='cvForgeRow';row.className='cv-act';
+      row.innerHTML='<button class="btn gold" id="cvForge" type="button">⚒ '+(en?'FORGE':'FORGER')+' · '+need+' → 1 '+(en?'MYTHIC':'MYTHIQUE')+'</button>';
+      var b=row.querySelector('button');
+      arm(b,en?'⚠ '+need+' COPIES DESTROYED · CONFIRM?':'⚠ '+need+' EXEMPLAIRES DÉTRUITS · CONFIRMER ?',async function(){
+        var r=await SB.rpc('forge_card',{p_card:c.id});if(!await done(r,en?'Forged':'Forgée')){b.disabled=false;b.setAttribute('data-arm','0')}
+      });
+    }else if(m){
+      var all=true;for(var i=1;i<=5;i++)if(!(INV['frag-'+m[1]+'-'+i]>0))all=false;
+      if(all&&CBYID['fusion-'+m[1]]){
+        row=document.createElement('div');row.id='cvForgeRow';row.className='cv-act';
+        row.innerHTML='<button class="btn gold" id="cvUnite" type="button">✦ '+(en?'PUT THE 5 FRAGMENTS TOGETHER':'RÉUNIR LES 5 FRAGMENTS')+'</button>';
+        var u=row.querySelector('button');
+        arm(u,en?'⚠ THE 5 FRAGMENTS ARE DESTROYED · CONFIRM?':'⚠ LES 5 FRAGMENTS SONT DÉTRUITS · CONFIRMER ?',async function(){
+          var r=await SB.rpc('unite_fragments',{p_set:m[1]});if(!await done(r,en?'Reunited':'Réunie')){u.disabled=false;u.setAttribute('data-arm','0')}
+        });
+      }
+    }
+    if(!row)return;
+    var anchor=$('#cvSellRow');if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(row,anchor.nextSibling);
+  }
 })();
 buildPack();
 initCaps();
