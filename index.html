@@ -4476,7 +4476,7 @@ function legSm(n){var r=(RARE||[]).filter(function(x){return x.series===n&&x.kin
   function secRow(c){
     var old=$('#cvSacRow');if(old)old.remove();
     if(!c||!/^(sec|forge)-/.test(c.id)||(INV[c.id]||0)<1)return;
-    var isF=/^forge-/.test(c.id),gain=isF?((CFG.forge&&CFG.forge.sacrifice)||60000):((CFG.sacrifice&&CFG.sacrifice.pts)||100000),lbl=isF?'SACRIFIER CETTE FORGÉE':'SACRIFIER CE SECRET';
+    var isF=/^forge-/.test(c.id),gain=isF?((CFG.forge&&CFG.forge.sacrifice)||50000):((CFG.sacrifice&&CFG.sacrifice.pts)||100000),lbl=isF?'SACRIFIER CETTE FORGÉE':'SACRIFIER CE SECRET';
     var row=document.createElement('div');row.id='cvSacRow';row.className='cv-act';
     row.innerHTML='<button class="btn sac" id="cvSac" type="button">🕯 '+lbl+' · +'+fmtPts(gain)+' PTS</button>';
     var anchor=$('#cvSellRow');anchor.parentNode.insertBefore(row,anchor.nextSibling);
@@ -5034,29 +5034,29 @@ function n1Own(id){return ((typeof COPIES!=='undefined'&&COPIES&&COPIES[id])||[]
 function visDef(a){return (a||[]).filter(function(x){return !(x&&x.h)})}
 var PATCH3={
  fr:{t:'MAJ DU 18 DÉCEMBRE',s:'HCS TCG 03 · SNATCH BÊTA · NOUVELLE OUVERTURE',l:[
+  ['🆕','Série HCS TCG 03','185 cartes : pros et joueurs ranked, les équipes de la saison 6 de la HDC, les FRENCH CHAMPION et BoM Ascend.'],
   ['⚔️','SNATCH (bêta)','Nouveau mode tournoi chaque jour à 13 h : inscris un T4 de 4 cartes, les duels se jouent tout seuls en Bo3. Le gagnant d’un duel prend une carte du perdant. Menu PLUS › SNATCH. C’est une bêta : en cas de bug, inscriptions et cartes sont rendues.'],
   ['📦','Nouvel accueil et nouvelle ouverture','Un accueil tout neuf (collecte, roue, tombola, activité, marché) et des boosters en 3D : déchirure au doigt, display et case à renverser, sons de hits.'],
-  ['🎄','Noël','Le jeu passe en mode Noël jusqu’au 6 janvier.'],
-  ['🆕','Série HCS TCG 03','185 cartes : pros et joueurs ranked, les équipes de la saison 6 de la HDC, les FRENCH CHAMPION et BoM Ascend.'],
+  ['⚒️','FORGE','5 exemplaires d’une même Légendaire donnent 1 Mythique FORGÉE. Les 5 retournent dans les boosters. 3 FORGÉES max par carte, 1 forge par semaine. Une FORGÉE peut être sacrifiée pour 50 000 PTS.'],
   ['🧩','Lqgend 5-peat FRAGMENTED','5 fragments Mythiques uniques, un par titre de sa série de 5. Réunis, ils forment une carte unique, et les fragments sont détruits pour de bon.'],
-  ['⚒️','FORGE','5 exemplaires d’une même Légendaire donnent 1 Mythique FORGÉE. Les 5 retournent dans les boosters. 3 FORGÉES max par carte, 1 forge par semaine. Une FORGÉE peut être sacrifiée pour 60 000 PTS.'],
   ['❄️','Secrets FROZEN','Des Secrets de Noël givrés se cachent dans TCG 03.'],
   ['✨','GOLD GIRLZ','1 Légendaire GIRLZ suffit pour un GOLD (au lieu de 5 Légendaires), 5 Très rares GIRLZ aussi (au lieu de 25).'],
   ['🏅','Rangs et niveaux réparés','Depuis le 20 octobre, les rangs ne se mettaient plus à jour. C’est réparé, et les bonus de niveau en retard sont versés.'],
   ['🛡️','Comptes multiples','Plus de 3 comptes sur une même connexion : les comptes en trop ne peuvent plus échanger ni vendre. Des comptes de triche ont été gelés. Un souci ? Viens sur le Discord.'],
+  ['🎄','Noël','Le jeu passe en mode Noël jusqu’au 6 janvier.'],
   ['💬','Discord','Codes promo, annonces et tournois : rejoins le Discord !']
  ],ok:'C’EST PARTI !',dc:'REJOINDRE LE DISCORD',g:['🎁','PTS offerts','Cadeau de retour pour la sortie de la série, une seule fois par joueur.']},
  en:{t:'DECEMBER 18 UPDATE',s:'HCS TCG 03 · SNATCH BETA · NEW OPENING',l:[
+  ['🆕','HCS TCG 03 series','185 cards: pros and ranked players, the HDC season 6 teams, the FRENCH CHAMPIONS and BoM Ascend.'],
   ['⚔️','SNATCH (beta)','New daily tournament at 1 pm: enter a 4-card squad, duels play out on their own in Bo3. The winner of a duel takes one of the loser’s cards. Menu PLUS › SNATCH. It is a beta: if anything breaks, entries and cards are returned.'],
   ['📦','New home and new opening','A brand new home screen (collect, wheel, raffle, activity, market) and 3D boosters: tear with your finger, displays and cases to tip over, hit sounds.'],
-  ['🎄','Christmas','The game is in Christmas mode until January 6.'],
-  ['🆕','HCS TCG 03 series','185 cards: pros and ranked players, the HDC season 6 teams, the FRENCH CHAMPIONS and BoM Ascend.'],
+  ['⚒️','FORGE','5 copies of the same Legendary make 1 FORGED Mythic. The 5 go back into the boosters. 3 FORGED max per card, 1 forge a week. A FORGED card can be sacrificed for 50,000 PTS.'],
   ['🧩','Lqgend 5-peat FRAGMENTED','5 one-of-a-kind Mythic fragments, one per title of his 5-peat. Put together, they make a unique card, and the fragments are gone for good.'],
-  ['⚒️','FORGE','5 copies of the same Legendary make 1 FORGED Mythic. The 5 go back into the boosters. 3 FORGED max per card, 1 forge a week. A FORGED card can be sacrificed for 60,000 PTS.'],
   ['❄️','FROZEN Secrets','Frosted Christmas Secrets are hiding in TCG 03.'],
   ['✨','GIRLZ GOLD','1 GIRLZ Legendary makes a GOLD (instead of 5 Legendaries), and so do 5 GIRLZ Very rares (instead of 25).'],
   ['🏅','Ranks and levels fixed','Since October 20, ranks were no longer updating. It is fixed, and missed level bonuses are paid.'],
   ['🛡️','Multiple accounts','More than 3 accounts on one connection: the extra accounts can no longer trade or sell. Cheating accounts have been frozen. A problem? Come to the Discord.'],
+  ['🎄','Christmas','The game is in Christmas mode until January 6.'],
   ['💬','Discord','Promo codes, news and tournaments: join the Discord!']
  ],ok:'LET’S GO!',dc:'JOIN THE DISCORD',g:['🎁','PTS for you','Welcome-back gift for the series launch, once per player.']}
 };
@@ -5453,6 +5453,7 @@ $('#gateMute').addEventListener('click',function(){
         +'<b>Bonuses.</b> Cohesion: 2, 3 or 4 cards from the same team (+2, +4, +7). 2 Slayer, 1 Objective, 1 Support lineup (+4). In-form players 🔥 (+3). Each series also has a favourite map or mode.<br><br>'
         +'<b>Levels.</b> Mon and Thu Platinum (commons), Tue and Fri Diamond (up to uncommons), Wed and Sat Onyx (up to very rares), Sunday Champion (all but Secrets). At least 4 entrants, otherwise everything is refunded.<br><br>'
         +'<b>Rewards.</b> Points for every match won, and a cash prize for the winner.')+'</div>';
+      h+='<div style="text-align:center;margin-top:8px"><button type="button" class="btn" onclick="window.snatchTuto&&window.snatchTuto()">'+T('REVOIR LE TUTO','SEE THE TUTORIAL')+'</button></div>';
     }
     box.innerHTML=h+'</div>';
   }
@@ -5649,6 +5650,45 @@ $('#gateMute').addEventListener('click',function(){
   var nb=document.querySelector('#nav [data-tab="intro"]');if(nb&&!nuiOff())nb.textContent=window.HCS_LANG==='en'?'HOME':'ACCUEIL';
   var _go=goTab;goTab=function(t){_go(t);if(t==='intro')hubOn()};
   var _ld=loadAll;loadAll=function(){var p=_ld.apply(this,arguments);Promise.resolve(p).then(function(){if(stage==='intro')hubOn()});return p};
+})();
+
+/* ===== Tuto SNATCH (premier lancement) ===== */
+(function(){
+  var EN=function(){return window.HCS_LANG==='en'};
+  var STEPS=function(){return EN()?[
+    ['⚔️','WELCOME TO SNATCH','Every day at 1 pm, a tournament starts on its own. You enter, the server plays the matches, you check the results.'],
+    ['🃏','PICK YOUR T4','Choose 4 cards from your collection. Each card has a GEN rating: the higher, the stronger. The day sets which cards are allowed (Platinum, Diamond, Onyx, Champion).'],
+    ['🤝','SYNERGY','2 or more cards from the same team = cohesion bonus. A balanced squad (2 Slayer, 1 Objective, 1 Support) also gets a bonus. Pick a game plan: Aggressive, Neutral or Passive.'],
+    ['🎲','THE RISK','Each duel is a Bo3. The winner takes one card from the loser (the rarest one). A big card gives more chances to win… and more to lose. Only the champion keeps all 4.'],
+    ['🏆','THE REWARD','Points for every match won, a cash prize for the champion, and a SNATCH ranking. Beta: if anything breaks, entries and cards are returned.']
+  ]:[
+    ['⚔️','BIENVENUE DANS SNATCH','Chaque jour à 13 h, un tournoi se lance tout seul. Tu t’inscris, le serveur joue les matchs, tu viens voir les résultats.'],
+    ['🃏','CHOISIS TON T4','Prends 4 cartes de ta collection. Chaque carte a une note GEN : plus elle est haute, plus elle est forte. Le jour fixe les cartes autorisées (Platine, Diamant, Onyx, Champion).'],
+    ['🤝','LES AUTOMATISMES','2 cartes ou plus de la même équipe = bonus de cohésion. Un T4 équilibré (2 Slayer, 1 Objectif, 1 Support) a aussi un bonus. Choisis ton plan de jeu : Agressif, Neutre ou Passif.'],
+    ['🎲','LE RISQUE','Chaque duel est un Bo3. Le gagnant prend une carte au perdant (la plus rare). Une grosse carte donne plus de chances de gagner… et plus à perdre. Seul le champion garde ses 4 cartes.'],
+    ['🏆','LA RÉCOMPENSE','Des points pour chaque match gagné, un cashprize pour le champion et un classement SNATCH. Bêta : en cas de bug, inscriptions et cartes sont rendues.']
+  ]};
+  var st=document.createElement('style');
+  st.textContent='#snTuto{position:fixed;inset:0;z-index:10060;background:rgba(5,7,11,.88);display:grid;place-items:center;padding:20px}#snTuto[hidden]{display:none}'
+   +'#snTuto .tb{max-width:420px;width:100%;background:linear-gradient(180deg,#171a24,#0b0d13);border:1px solid #6b5a22;border-radius:14px;padding:22px 20px 16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}'
+   +'#snTuto .ti{font-size:44px;line-height:1}#snTuto h3{font-family:var(--display,Impact);letter-spacing:.08em;color:#f4d77a;margin:10px 0 8px;font-size:22px}'
+   +'#snTuto p{color:#ddd6c4;font-size:15px;line-height:1.45;margin:0 0 14px;min-height:88px}#snTuto .dt{display:flex;gap:6px;justify-content:center;margin-bottom:14px}'
+   +'#snTuto .dt i{width:7px;height:7px;border-radius:50%;background:#3a3d48}#snTuto .dt i.on{background:#f4d77a}#snTuto .ac{display:flex;gap:8px;justify-content:center}'
+   +'#snTuto button{font-family:var(--display,Impact);letter-spacing:.1em;font-size:15px;padding:10px 18px;border-radius:8px;border:1px solid #6b5a22;background:transparent;color:#cfc6ad;cursor:pointer}'
+   +'#snTuto button.go{background:linear-gradient(180deg,#fbe58e,#caa032);color:#241a04;border-color:#caa032}';
+  document.head.appendChild(st);
+  window.snatchTuto=function(){
+    var o=document.getElementById('snTuto');if(!o){o=document.createElement('div');o.id='snTuto';document.body.appendChild(o)}
+    var L=STEPS(),i=0;
+    function draw(){var s=L[i];o.innerHTML='<div class="tb"><div class="ti">'+s[0]+'</div><h3>'+s[1]+'</h3><p>'+s[2]+'</p><div class="dt">'+L.map(function(_,k){return '<i class="'+(k===i?'on':'')+'"></i>'}).join('')+'</div><div class="ac">'
+      +(i<L.length-1?'<button type="button" data-k="skip">'+(EN()?'SKIP':'PASSER')+'</button>':'')+'<button type="button" class="go" data-k="next">'+(i<L.length-1?(EN()?'NEXT':'SUIVANT'):(EN()?'LET’S GO':'C’EST PARTI'))+'</button></div></div>';
+      o.querySelector('[data-k=next]').onclick=function(){if(i<L.length-1){i++;draw()}else close()};
+      var sk=o.querySelector('[data-k=skip]');if(sk)sk.onclick=close}
+    function close(){o.hidden=true;try{localStorage.setItem('snatch_tuto','1')}catch(e){}}
+    o.hidden=false;draw();
+  };
+  var _so=window.snatchOpen;
+  window.snatchOpen=function(){var r=_so.apply(this,arguments);var seen=false;try{seen=!!localStorage.getItem('snatch_tuto')}catch(e){}if(!seen&&USER)window.snatchTuto();return r};
 })();
 
 buildPack();
