@@ -845,7 +845,7 @@ var TEX={};
 function u8(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 /* démarrage : images des boosters (TCG 03 et BoM FIGHT recolorés), géométries, puis 3D */
 function boot(){
-  var need=SER.map(function(s){return s.n}),base={1:'pk1.webp',2:'pk2.webp',4:'pk4.webp',6:'pk6.webp',7:'pk7.webp'},HUE={5:150,3:-40};
+  var need=SER.map(function(s){return s.n}),base={1:'pk1.webp',2:'pk2.webp',4:'pk4.webp',5:'pk5.webp',6:'pk6.webp',7:'pk7.webp'},HUE={5:150,3:-40};
   var ps=need.map(function(n){
     if(base[n]){IMG['p'+n]=base[n];return Promise.resolve()}
     return new Promise(function(res){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d');x.filter='hue-rotate('+(HUE[n]||90)+'deg) saturate(1.2)';x.drawImage(im,0,0);x.filter='none';
