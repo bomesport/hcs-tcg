@@ -138,6 +138,10 @@ header .sp{flex:1}
 .cdchip span{margin-right:5px;color:var(--gold)}.cdchip b{font-family:var(--disp);font-size:15px;color:var(--gold2);font-weight:400}
 /* du jour */
 .daily .in{padding:6px 8px!important;display:block!important}.daily .dl{display:none}
+.snb{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:9px 12px;border-radius:10px;border:1px solid #b78cff;background:linear-gradient(100deg,#2a1450,#14102a 60%,#0d0f15);color:#fff;text-align:left;position:relative;overflow:hidden;box-shadow:0 0 18px rgba(170,110,255,.35)}
+.snb::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(210,170,255,.3),transparent);animation:swp 3s infinite}
+.snb .sni{font-size:24px}.snb .snt{flex:1;min-width:0}.snb b{display:block;font-family:var(--disp);font-size:20px;letter-spacing:.12em;line-height:1}.snb b em{font-style:normal;font-size:12px;color:#d9a8ff;letter-spacing:.2em;vertical-align:middle}
+.snb small{display:block;font-size:11px;color:#cdb7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.snb .sng{font-family:var(--disp);letter-spacing:.15em;font-size:15px;color:#241a04;background:linear-gradient(180deg,#fbe58e,#caa032);padding:6px 10px;border-radius:6px;flex:none}
 .dacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .dact{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:8px;background:linear-gradient(180deg,#1a1d27,#0d0f15);border:1px solid #3a3320;text-align:left;min-width:0;position:relative;overflow:hidden}
 .dact::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(244,215,122,.25),transparent);animation:swp 3.5s infinite}
@@ -455,6 +459,7 @@ nav,.proto{display:none!important}
 
  <div class="colR">
   <div class="strip">
+   <button class="snb" id="hSnatch"><span class="sni">⚔️</span><span class="snt"><b>SNATCH <em>BÊTA</em></b><small id="hSnatchS">Tournoi chaque jour à 13 h · mise tes cartes</small></span><span class="sng">JOUER ›</span></button>
    <div class="panel daily"><div class="in">
     <div class="lab dl">DU JOUR</div>
     <div class="dacts">
@@ -523,6 +528,7 @@ $('#hcol').onclick=function(){var me=this,g=H.col.pending;if(g<1){toast('Collect
 $('#dFree').onclick=function(){if(!H.daily.ready){toast('Déjà récupéré aujourd’hui');return}var me=this;API.daily().then(function(){coinFly(me,10);refresh()})};
 $('#dWheel').onclick=function(){API.wheel()};
 $('#dRaffle').onclick=function(){API.tombola()};
+$('#hSnatch').onclick=function(){if(API.snatch)API.snatch()};setTimeout(function(){if(EN){$('#hSnatchS').textContent='Daily tournament at 1 pm · stake your cards';$('#hSnatch').querySelector('.sng').textContent='PLAY ›';$('#hSnatch').querySelector('em').textContent='BETA'}},0)
 $('#mkall').onclick=function(){API.market()};
 $('#dcgo').onclick=function(){API.discord()};
 /* ---------- événements ---------- */
