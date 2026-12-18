@@ -5500,6 +5500,85 @@ $('#gateMute').addEventListener('click',function(){
   };
 })();
 
+/* ===== Nouvelle ouverture 3D (nui/ouverture.html, même origine) ===== */
+(function(){
+  function stockOf(n){return STOCKS[n]||0}
+  function prOf(n){var o=SSEL;SSEL=n;var p=priceFor().booster;SSEL=o;return p}
+  window.nuiApi={
+    init:function(){
+      var L=serList(),series=L.map(function(n){return {n:n,name:serName(n),pr:prOf(n),st:stockOf(n)}});
+      var cur=Math.max(0,L.indexOf(SSEL));
+      return {series:series,cur:cur,pts:PTS,recycle:CFG.recycle||[],lang:(typeof LANG!=='undefined'?LANG:'fr')};
+    },
+    open:function(n,ser){
+      return new Promise(function(res,rej){
+        if(stockOf(ser)<n){rej(new Error('Pas assez de boosters en stock'));return}
+        SSEL=ser;
+        openPacks(n).then(function(r){
+          if(!r||r.error||!r.data){rej(new Error((r&&r.error&&r.error.message)||'Ouverture impossible'));return}
+          var packs=r.data;decStock(packs.length);
+          var all=[],out=packs.map(function(pk){var ps=pullsFrom([pk]);all=all.concat(ps);return {god:!!pk.god,cards:ps}});
+          markNew(all);
+          out.forEach(function(pk){pk.cards=pk.cards.map(function(p){return {id:p.id,n:p.n,r:p.r,team:p.t,img:p.img,v:p.v,serial:p.serial,isNew:p.isNew}})});
+          try{updPts()}catch(e){}
+          res({packs:out,pts:PTS});
+        },function(e){rej(e)});
+      });
+    },
+    shop:function(){nuiClose();goTab('shop')},
+    close:function(){nuiClose()}
+  };
+  function nuiClose(){
+    var o=document.getElementById('nuiOv');if(o)o.remove();
+    document.body.style.overflow='';
+    try{loadAll().then(function(){updPts();buildPack();checkAch()})}catch(e){}
+  }
+  window.nuiOpen=function(){
+    if(document.getElementById('nuiOv'))return;
+    var o=document.createElement('div');o.id='nuiOv';
+    o.style.cssText='position:fixed;inset:0;z-index:9000;background:#07090d';
+    o.innerHTML='<iframe src="nui/ouverture.html?v=20261218" style="border:0;width:100%;height:100%;display:block" allow="autoplay"></iframe>';
+    document.body.appendChild(o);document.body.style.overflow='hidden';
+  };
+  var nb=document.querySelector('#nav [data-tab="intro"]');
+  if(nb)nb.addEventListener('click',function(){
+    try{if(localStorage.getItem('nui_off'))return}catch(e){}
+    if(['intro','summary','lib','rank','market','shop','profile'].indexOf(stage)<0)return;
+    setTimeout(window.nuiOpen,0);
+  });
+})();
+
+/* ===== Ambiance de Noël (jusqu'au 6 janvier) ===== */
+(function(){
+  var end=new Date('2027-01-07T00:00:00+01:00');
+  window.hcsSnow=function(host,z){
+    if(new Date()>end)return;try{if(localStorage.getItem('noel_off'))return}catch(e){}
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var c=document.createElement('canvas');c.className='hcs-snow';c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:'+(z||50);
+    host.appendChild(c);var x=c.getContext('2d'),W,H,F=[],dpr=Math.min(2,window.devicePixelRatio||1);
+    function rs(){W=c.width=innerWidth*dpr;H=c.height=innerHeight*dpr;var n=Math.round(Math.min(90,innerWidth/9));while(F.length<n)F.push(mk(true));F.length=n}
+    function mk(any){return {x:Math.random()*W,y:any?Math.random()*H:-10,r:(.6+Math.random()*1.8)*dpr,v:(.25+Math.random()*.7)*dpr,w:Math.random()*6.28,a:.35+Math.random()*.5}}
+    rs();addEventListener('resize',rs);
+    (function f(){if(!c.isConnected)return;if(document.hidden){setTimeout(f,500);return}
+      x.clearRect(0,0,W,H);for(var i=0;i<F.length;i++){var p=F[i];p.y+=p.v;p.w+=.01;p.x+=Math.sin(p.w)*.35*dpr;if(p.y>H+5)F[i]=mk(false);x.globalAlpha=p.a;x.fillStyle='#fff';x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}
+      requestAnimationFrame(f)})();
+  };
+  if(new Date()<=end){
+    var st=document.createElement('style');
+    st.textContent='header::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:repeating-linear-gradient(90deg,#c8102e 0 18px,#f5c542 18px 22px,#1f7a3a 22px 40px,#f5c542 40px 44px);opacity:.85;pointer-events:none}header{position:relative}'
+      +'.noel-hat{display:inline-block;margin-left:6px;font-size:.9em}';
+    document.head.appendChild(st);
+    var br=document.querySelector('header .brand span');if(br){var h=document.createElement('span');h.className='noel-hat';h.textContent='🎄';br.appendChild(h)}
+    window.hcsSnow(document.body,40);
+  }
+})();
+
+/* l'ancien booster de l'accueil ouvre la nouvelle ouverture 3D */
+(function(){var pz=document.getElementById('packzone');if(!pz)return;
+  pz.addEventListener('pointerdown',function(e){try{if(localStorage.getItem('nui_off'))return}catch(_){}
+    if(stage!=='intro'||!window.nuiOpen)return;e.stopPropagation();e.preventDefault();window.nuiOpen()},true);
+})();
+
 buildPack();
 initCaps();
 })();
