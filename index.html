@@ -2535,7 +2535,7 @@ async function loadConfig(){
     else if(x.key==='daily')CFG.daily=x.value;
     else if(x.key==='hourly')CFG.hourly=x.value;
     else if(x.key==='achievements')CFG.ach=visDef(x.value);
-    else if(x.key==='sets')CFG.sets=visDef(x.value);else if(x.key==='teams')CFG.teams=x.value;else if(x.key==='dce')CFG.dce=visDef(x.value);else if(x.key==='levels')CFG.levels=x.value;
+    else if(x.key==='sets')CFG.sets=visDef(x.value);else if(x.key==='teams')CFG.teams=x.value;else if(x.key==='dce'){CFG.dceAll=x.value||[];CFG.dce=visDef(x.value);CFG.dceArc=CFG.dceAll.filter(function(c){return c&&c.h})}else if(x.key==='levels')CFG.levels=x.value;
     else if(x.key==='items')CFG.items=x.value;
     else if(x.key==='series')CFG.series=x.value;
     else if(x.key==='market_fee')CFG.fee=+x.value;
@@ -2580,7 +2580,7 @@ function hourCap(){return CFG.hourly.cap_hours+Math.floor(lvlOf(XP)/5)}
 function xpBar(xp){var L=lvlOf(xp),a=xpNeed(L),b=xpNeed(L+1);return '<div class="lvl"><b>NIV. '+L+'</b> · '+esc(lvlTitle(L))+' <span>'+xp+' / '+b+' XP</span><div class="prog"><i style="width:'+Math.round(100*(xp-a)/(b-a))+'%"></i></div></div>'}
 function medalList(ids){
   return (ids||[]).map(function(k){
-    if(k.indexOf('d:')===0){var ch=(CFG.dce||[]).filter(function(x){return 'd:'+x.id===k})[0];return ch?{i:ch.icon||'🏅',l:ch.l}:null}
+    if(k.indexOf('d:')===0){var ch=(CFG.dceAll||CFG.dce||[]).filter(function(x){return 'd:'+x.id===k})[0];return ch?{i:ch.icon||'🏅',l:ch.l}:null}
     if(k.indexOf('t:')===0)return {i:'🛡️',l:k.slice(2)};
     if(k==='f:fondateur')return {i:'👑',l:'Fondateur'};
     return null}).filter(Boolean);
@@ -3451,13 +3451,21 @@ function dceRender(l,cl,card,rewT,prog){
   setTimeout(function(){tuto('dce',TUTO_DCE)},400);
   var np=document.createElement('p');np.className='sum-best';np.hidden=true;np.textContent='Donne des cartes pour relever un défi : elles sont détruites et retournent dans le pool des boosters. Une seule fois par défi. Les cartes secrètes et signées sont interdites.';l.appendChild(np);
   var list=(CFG.dce||[]).filter(dceOpen);
-  list.forEach(function(ch){
+  function dceCard(ch,host){
     var done=!!cl['d:'+ch.id],d=document.createElement('div');d.className='ach-card dce'+(done?' done':'');
     var rw=ch.rew||{},rt=(rw.pts?rw.pts+' PTS':'')+(rw.pts&&rw.b?' + ':'')+(rw.b?rw.b+' booster'+(rw.b>1?'s':''):'')+(rw.xp?' · +'+rw.xp+' XP':'');
     d.innerHTML='<div><b>'+(ch.icon||'🏅')+' '+esc(ch.l)+'</b><small>'+esc(ch.d||'')+(ch.to?' · jusqu’au '+ch.to.split('-').reverse().slice(0,2).join('/'):'')+'</small><small class="dce-rw">'+esc(rt)+'</small></div>';
     var b=document.createElement('button');b.type='button';b.className='btn'+(done?'':' gold');b.textContent=done?'✓ RÉUSSI':'RELEVER';b.disabled=done;
-    b.onclick=function(){dceOpenPicker(ch)};d.appendChild(b);l.appendChild(d);
-  });
+    b.onclick=function(){dceOpenPicker(ch)};d.appendChild(b);host.appendChild(d);
+  }
+  list.forEach(function(ch){dceCard(ch,l)});
+  var arc=(CFG.dceArc||[]).filter(dceOpen);
+  if(arc.length){
+    var ad=document.createElement('details');ad.className='ach-done';
+    var ok=arc.filter(function(ch){return cl['d:'+ch.id]}).length;
+    ad.innerHTML='<summary>📦 '+(LANG==='en'?'ARCHIVED CHALLENGES':'DÉFIS ARCHIVÉS')+' ('+ok+'/'+arc.length+')</summary><p class="sum-best">'+(LANG==='en'?'Older series challenges: you can still complete them.':'Défis des anciennes séries : tu peux toujours les relever.')+'</p>';
+    arc.forEach(function(ch){dceCard(ch,ad)});l.appendChild(ad);
+  }
   var ml=medalList(Object.keys(cl));
   var mh=document.createElement('h3');mh.className='shop-h';mh.textContent='MÉDAILLES ('+ml.length+')';l.appendChild(mh);
   var mb=document.createElement('div');mb.className='medals';
@@ -5038,6 +5046,7 @@ var PATCH3={
   ['⚔️','SNATCH (bêta)','Nouveau mode tournoi chaque jour à 13 h : inscris un T4 de 4 cartes, les duels se jouent tout seuls en Bo3. Le gagnant d’un duel prend une carte du perdant. Menu PLUS › SNATCH. C’est une bêta : en cas de bug, inscriptions et cartes sont rendues.'],
   ['📦','Nouvel accueil et nouvelle ouverture','Un accueil tout neuf (collecte, roue, tombola, activité, marché) et des boosters en 3D : déchirure au doigt, display et case à renverser, sons de hits.'],
   ['⚒️','FORGE','5 exemplaires d’une même Légendaire donnent 1 Mythique FORGÉE. Les 5 retournent dans les boosters. 3 FORGÉES max par carte, 1 forge par semaine. Une FORGÉE peut être sacrifiée pour 50 000 PTS.'],
+  ['🎯','Défis TCG 03','8 nouveaux défis d’équipe pour TCG 03, dont un spécial Noël. Les défis des anciennes séries sont rangés dans « Défis archivés » et restent faisables.'],
   ['🧩','Lqgend 5-peat FRAGMENTED','5 fragments Mythiques uniques, un par titre de sa série de 5. Réunis, ils forment une carte unique, et les fragments sont détruits pour de bon.'],
   ['❄️','Secrets FROZEN','Des Secrets de Noël givrés se cachent dans TCG 03.'],
   ['✨','GOLD GIRLZ','1 Légendaire GIRLZ suffit pour un GOLD (au lieu de 5 Légendaires), 5 Très rares GIRLZ aussi (au lieu de 25).'],
@@ -5051,6 +5060,7 @@ var PATCH3={
   ['⚔️','SNATCH (beta)','New daily tournament at 1 pm: enter a 4-card squad, duels play out on their own in Bo3. The winner of a duel takes one of the loser’s cards. Menu PLUS › SNATCH. It is a beta: if anything breaks, entries and cards are returned.'],
   ['📦','New home and new opening','A brand new home screen (collect, wheel, raffle, activity, market) and 3D boosters: tear with your finger, displays and cases to tip over, hit sounds.'],
   ['⚒️','FORGE','5 copies of the same Legendary make 1 FORGED Mythic. The 5 go back into the boosters. 3 FORGED max per card, 1 forge a week. A FORGED card can be sacrificed for 50,000 PTS.'],
+  ['🎯','TCG 03 challenges','8 new team challenges for TCG 03, including a Christmas one. Older series challenges are in “Archived challenges” and can still be completed.'],
   ['🧩','Lqgend 5-peat FRAGMENTED','5 one-of-a-kind Mythic fragments, one per title of his 5-peat. Put together, they make a unique card, and the fragments are gone for good.'],
   ['❄️','FROZEN Secrets','Frosted Christmas Secrets are hiding in TCG 03.'],
   ['✨','GIRLZ GOLD','1 GIRLZ Legendary makes a GOLD (instead of 5 Legendaries), and so do 5 GIRLZ Very rares (instead of 25).'],
@@ -5614,6 +5624,7 @@ $('#gateMute').addEventListener('click',function(){
   window.nuiApi.extra=function(i){var bt=xBtns()[i];if(bt)bt.click()};
   window.nuiApi.legal=function(){var p=document.querySelector('#intro .proto');return p?p.textContent.trim():''};
   window.nuiApi.openNew=function(n){SSEL=n;window.nuiOpen()};
+  window.nuiApi.quick=function(n){SSEL=n;STOCK=STOCKS[n]||0;var k=Math.min(STOCK,300);if(k>=1)quickOpen(k)};
   window.nuiApi.buy=function(n){SSEL=n;if(n===3){toast('Le booster BoM FIGHT n’est pas en vente.');return Promise.resolve()}return buyKind('booster').then(function(){updPts()})};
   window.nuiApi.collect=function(){return collectHour().then(function(){updPts()})};
   window.nuiApi.daily=function(){return claimDaily().then(function(){updPts()})};
