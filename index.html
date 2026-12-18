@@ -1753,7 +1753,8 @@ function land(){SND.thunk();vib(10);updateCaption()}
 
 
 /* ===================== ACCUEIL v2 : boosters en profondeur, un seul bouton ===================== */
-function serList(){var fp=(STOCKS[3]||0)>0;return CFG.unlocked.slice().sort(function(a,b){return a-b}).concat(fp?[3]:[])}
+function latestSer(){var u=CFG.unlocked||[1];return (CFG.latest&&u.indexOf(CFG.latest)>=0)?CFG.latest:Math.max.apply(null,u)}
+function serList(){var fp=(STOCKS[3]||0)>0,lt=latestSer();return [lt].concat(CFG.unlocked.filter(function(n){return n!==lt}).sort(function(a,b){return a-b})).concat(fp?[3]:[])}
 function foilFor(n){var o=SSEL;SSEL=n;try{return foilTxt()}finally{SSEL=o}}
 function pickSeries(n,dir){
   if(SSEL===n||serList().indexOf(n)<0)return;
@@ -2530,6 +2531,7 @@ async function loadConfig(){
   (r.data||[]).forEach(function(x){
     if(x.key==='unlocked')CFG.unlocked=x.value;
     else if(x.key==='prices')CFG.prices=x.value;
+    else if(x.key==='latest')CFG.latest=+x.value||0;
     else if(x.key==='wheel')CFG.wheel=x.value;
     else if(x.key==='recycle')CFG.recycle=x.value;
     else if(x.key==='daily')CFG.daily=x.value;
@@ -2564,7 +2566,7 @@ async function loadAll(){
 }
 async function startSession(user){
   USER=user;await loadConfig();await loadAll();
-  try{var L0=serList().filter(function(n){return n!==3}),b0=null;L0.slice().reverse().some(function(n){if((STOCKS[n]||0)>0){b0=n;return true}});if(b0===null)b0=L0[L0.length-1];if(b0)SSEL=b0;buildPack()}catch(e){}
+  try{var b0=latestSer();if(b0)SSEL=b0;buildPack()}catch(e){}
   $('#auth').hidden=true;updPts();feedStart();checkAch();hcsBoot();try{SB.rpc('note_ip').then(function(){},function(){})}catch(e){}try{window.hcsStatus&&window.hcsStatus()}catch(e){}
 }
 var XP=0,OBJT='obj',XPS={};
@@ -5596,16 +5598,16 @@ $('#gateMute').addEventListener('click',function(){
   var HOT=[],HOTT=0;
   function events(){
     var EN=window.HCS_LANG==='en';
-    var L=[{chip:EN?'NEW MODE · BETA':'NOUVEAU MODE · BÊTA',col:'#d9a8ff',h:'TCG <i>SNATCH</i>',p:EN?'Daily tournament at 1 pm · stake your cards, steal theirs':'Tournoi chaque jour à 13 h · mise tes cartes, vole celles des autres',b:EN?'PLAY':'JOUER',fn:function(){if(window.snatchOpen)window.snatchOpen()}}];
-    var mx=Math.max.apply(null,CFG.unlocked||[1]);
-    L.push({chip:EN?'NEW SERIES':'NOUVELLE SÉRIE',col:'#ffd27a',h:esc(serName(mx)).replace(/(\S+)$/,'<i>$1</i>'),p:EN?'Available now in the shop':'Disponible maintenant en boutique',b:EN?'SEE':'VOIR',img:'',fn:function(){SSEL=mx;var f=document.getElementById('hubF');if(f&&f.contentWindow.hubRefresh)f.contentWindow.hubRefresh()}});
+    var mx=latestSer();
+    var L=[{chip:EN?'NEW SERIES':'NOUVELLE SÉRIE',col:'#7be28d',h:esc(serName(mx)).replace(/(\S+)$/,'<i>$1</i>'),p:EN?'Out now · 185 cards, FRENCH CHAMPIONS, Lqgend 5-peat':'Disponible maintenant · 185 cartes, FRENCH CHAMPIONS, Lqgend 5-peat',b:EN?'OPEN':'OUVRIR',img:'pk5.webp',fn:function(){SSEL=mx;STOCK=STOCKS[mx]||0;var f=document.getElementById('hubF');if(f&&f.contentWindow.hubRefresh)f.contentWindow.hubRefresh()}}];
+    L.push({chip:EN?'NEW MODE · BETA':'NOUVEAU MODE · BÊTA',col:'#d9a8ff',h:'TCG <i>SNATCH</i>',p:EN?'Daily tournament at 1 pm · stake your cards, steal theirs':'Tournoi chaque jour à 13 h · mise tes cartes, vole celles des autres',b:EN?'PLAY':'JOUER',fn:function(){if(window.snatchOpen)window.snatchOpen()}});
     try{if(typeof EV!=='undefined'&&EV.end>Date.now())L.push({chip:'BoM FIGHT',live:true,h:'OPEN <i>1V1</i>',p:EN?'Sign-ups are open':'Inscriptions ouvertes',b:EN?'SIGN UP':'S’INSCRIRE',img:'../'+EV.img,fn:function(){window.open(EV.form,'_blank','noopener')}})}catch(e){}
     L.push({chip:EN?'COMMUNITY':'COMMUNAUTÉ',col:'#8fa8ff',h:EN?'JOIN THE <i>DISCORD</i>':'REJOINS LE <i>DISCORD</i>',p:EN?'Promo codes, news and tournaments':'Codes promo, annonces et tournois',b:EN?'JOIN':'REJOINDRE',fn:function(){window.open(DISCORD_URL,'_blank','noopener')}});
     return L;
   }
   var EVL=[];
   window.nuiApi.hub=function(){
-    var L=serList(),mx=Math.max.apply(null,CFG.unlocked||[1]),h=CFG.hourly||{rate:10,cap_hours:10};
+    var L=serList(),mx=latestSer(),h=CFG.hourly||{rate:10,cap_hours:10};
     EVL=events();
     return {
       series:L.map(function(n){var o=SSEL;SSEL=n;var p=priceFor().booster;SSEL=o;return {n:n,name:serName(n),pr:p,st:STOCKS[n]||0,isNew:n===mx&&n!==1}}),
@@ -5624,6 +5626,7 @@ $('#gateMute').addEventListener('click',function(){
   window.nuiApi.extra=function(i){var bt=xBtns()[i];if(bt)bt.click()};
   window.nuiApi.legal=function(){var p=document.querySelector('#intro .proto');return p?p.textContent.trim():''};
   window.nuiApi.openNew=function(n){SSEL=n;window.nuiOpen()};
+  window.nuiApi.snatch=function(){if(window.snatchOpen)window.snatchOpen()};
   window.nuiApi.quick=function(n){SSEL=n;STOCK=STOCKS[n]||0;var k=Math.min(STOCK,300);if(k>=1)quickOpen(k)};
   window.nuiApi.buy=function(n){SSEL=n;if(n===3){toast('Le booster BoM FIGHT n’est pas en vente.');return Promise.resolve()}return buyKind('booster').then(function(){updPts()})};
   window.nuiApi.collect=function(){return collectHour().then(function(){updPts()})};
