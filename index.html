@@ -4241,8 +4241,10 @@ async function hotLoad(){
     HOT=out;xtraBuild();
   }catch(e){}
 }
+function feedPos(el){try{var n=document.getElementById('nav');var r=n&&!n.hidden&&n.offsetHeight?n.getBoundingClientRect():null;if(!r||r.bottom<innerHeight-4||matchMedia('(min-width:900px)').matches){el.style.bottom='';return}var t=r.top;el.style.bottom=Math.max(0,Math.round(innerHeight-t))+'px'}catch(e){}}
+window.addEventListener('resize',function(){var el=document.getElementById('feedBar');if(el)feedPos(el)});
 function feedShow(){
-  var el=$('#feedBar');if(!el)return;
+  var el=$('#feedBar');if(!el)return;feedPos(el);
   var okStage=['intro','summary','lib','rank','market','shop','profile'].indexOf(stage)>=0,n=FEED.length+XTRA.length;
   if(!USER||!n||!okStage){el.hidden=true;return}
   var i=feedI%n;
