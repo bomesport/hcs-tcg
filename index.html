@@ -1218,7 +1218,7 @@ window.__tr=tr;
 #icoRow .dcico{width:30px;height:30px;object-fit:contain;display:block}
 #navPlus::before{content:'☰'}
 @media (max-width:700px){
-  #nav{order:90;height:60px;margin:0 -16px;padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:#05070b;border-top:1px solid rgba(245,245,245,.14);gap:2px!important;overflow:visible;position:relative!important;top:auto!important}
+  #nav{order:90;height:calc(60px + env(safe-area-inset-bottom));align-items:flex-start;margin:0 -16px;padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:#05070b;border-top:1px solid rgba(245,245,245,.14);gap:2px!important;overflow:visible;position:relative!important;top:auto!important}
   #nav button{height:52px;border:0!important;background:none!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px!important;letter-spacing:.1em!important;padding:0!important;color:rgba(245,245,245,.6)}
   #nav button::before{font-size:21px;line-height:1.1;filter:grayscale(.6)}
   #nav button.on{color:#fff;background:none!important}
