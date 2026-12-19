@@ -400,13 +400,27 @@ nav .mid span{font-family:var(--disp);letter-spacing:.14em;font-size:15px}
 #open.on~.toast{display:none}
 #open.busy .scen{opacity:0;pointer-events:none}.scen{transition:opacity .4s}
 .gtag{z-index:36;top:calc(60px + env(safe-area-inset-top))!important}#open.god .rbanner{top:calc(88px + env(safe-area-inset-top))}
+
+/* petits écrans : plus de place pour le booster */
+@media(max-width:899px){
+ .hero{height:48px!important}
+ .stage .lab{position:absolute;top:6px;left:10px;font-size:12px;opacity:.85}
+ .stage .sd{display:none}
+ .stage .sname{font-size:21px;line-height:1.05}
+ .stage .sinfo{font-size:12px}
+ .hbtns{margin-top:4px}.stage .btn{height:40px}
+ .hx{margin-top:5px}.hx button{padding:4px 8px}
+ .snb{min-height:0;padding:6px 10px;margin:0 0 6px}.snb .sni{font-size:19px}.snb b{font-size:16px}.snb small{font-size:10px}.snb .sng{font-size:12px;padding:4px 8px}
+ .strip .daily{height:auto}.daily .in{padding:3px 6px!important}.dact{padding:3px 5px}
+ .pk{height:100%}
+}
 </style></head>
 <style>
 body{background:transparent!important}
 #home>header{min-height:0;padding:0;gap:8px;justify-content:flex-end}
 #home>header .sp{flex:1}
 nav,.proto{display:none!important}
-.wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
+.wrap{padding-bottom:8px!important}
 @media(min-width:900px){.wrap{padding-bottom:20px!important}}
 .chatpanel .btn{height:40px;font-size:15px}
 #ptsH,.chatbar{display:none!important}
