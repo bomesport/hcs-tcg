@@ -1218,7 +1218,7 @@ window.__tr=tr;
 #icoRow .dcico{width:30px;height:30px;object-fit:contain;display:block}
 #navPlus::before{content:'☰'}
 @media (max-width:700px){
-  #nav{order:90;height:60px;margin:0 -16px;padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:#05070b;border-top:1px solid rgba(245,245,245,.14);gap:2px!important;overflow:visible;position:relative!important;top:auto!important}
+  #nav{order:90;height:calc(60px + env(safe-area-inset-bottom));align-items:flex-start;margin:0 -16px;padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:#05070b;border-top:1px solid rgba(245,245,245,.14);gap:2px!important;overflow:visible;position:relative!important;top:auto!important}
   #nav button{height:52px;border:0!important;background:none!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px!important;letter-spacing:.1em!important;padding:0!important;color:rgba(245,245,245,.6)}
   #nav button::before{font-size:21px;line-height:1.1;filter:grayscale(.6)}
   #nav button.on{color:#fff;background:none!important}
@@ -5433,7 +5433,7 @@ $('#gateMute').addEventListener('click',function(){
           +'<button class="sx-go" data-reg="1" '+(full&&PTS>=fee&&s.cfg.on&&!S.busy?'':'disabled')+'>'+(full?T('S\'INSCRIRE · ','ENTER · ')+fmtPts(fee)+' pts':S.team.length+'/4')+'</button></div>';
         var ids=Object.keys(INV).filter(function(id){return INV[id]>0&&CBYID[id]});
         ids.sort(function(a,b){return gen(b)-gen(a)});
-        var ok=ids.filter(function(id){return !why(CBYID[id],s.tier)});
+        var ok=ids.filter(function(id){var cp=(typeof COPIES!=='undefined'&&COPIES&&COPIES[id])||null;if(cp&&cp.length&&!cp.some(function(x){return !x.k&&x.s!==1}))return false;return !why(CBYID[id],s.tier)});
         if(S.filt>=0)ok=ok.filter(function(id){return CBYID[id].r===S.filt});
         h+='<div class="sx-chips">'+[[-1,T('Engageables','Eligible')]].concat([0,1,2,3,4].filter(function(r){return r<=maxR(s.tier)}).map(function(r){return [r,(en_?RNE:RNF)[r]]})).map(function(f){return '<button data-f="'+f[0]+'" class="'+(S.filt===f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div>'
           +(ok.length?'<div class="sx-grid">'+ok.map(function(id){var on=S.team.indexOf(id)>=0;return tile(id,on?'sel':'','data-pick="'+esc(id)+'"')}).join('')+'</div>'
@@ -5487,14 +5487,14 @@ $('#gateMute').addEventListener('click',function(){
         +'<b>Les matchs.</b> Bo3 : un mode objectif, un Slayer, puis un autre mode objectif. Plus la note (GEN) de ton équipe est haute, plus tu as de chances, mais rien n\'est joué d\'avance.<br><br>'
         +'<b>Le vol.</b> Quand tu gagnes un match, tu prends la carte la plus rare de l\'adversaire. Quand tu perds, tu perds une carte et tu es éliminé. Tes autres cartes te sont rendues après le tournoi.<br><br>'
         +'<b>Les bonus.</b> Cohésion : 2, 3 ou 4 cartes de la même équipe (+2, +4, +7). Compo 2 Slayer, 1 Objective, 1 Support (+4). Joueurs en forme 🔥 (+3). Chaque série a aussi sa map ou son mode préféré.<br><br>'
-        +'<b>Les niveaux.</b> Lundi et jeudi Platine (communes), mardi et vendredi Diamant (jusqu\'aux peu communes), mercredi et samedi Onyx (jusqu\'aux très rares), dimanche Champion (tout sauf Secrètes). Il faut au moins 4 inscrits, sinon tout est remboursé.<br><br>'
-        +'<b>Les gains.</b> Points à chaque match gagné, et cashprize pour le vainqueur.',
+        +'<b>Les niveaux.</b> Lundi et jeudi Platine (communes), mardi et vendredi Diamant (jusqu\'aux peu communes), mercredi et samedi Onyx (jusqu\'aux très rares), dimanche Champion (tout sauf Secrètes). Il faut au moins 2 inscrits, sinon tout est remboursé. Nombre impair : le mieux classé passe directement au tour suivant (BYE).<br><br>'
+        +'<b>Les gains.</b> Points à chaque match gagné, et cashprize pour le vainqueur. Le cashprize complet est atteint à 8 inscrits, il est réduit en dessous.',
         '<b>How it works.</b> Every day at 1 pm, a knockout tournament. Enter 4 cards (your T4) and pay the entry fee. No need to be online: the server plays everything.<br><br>'
         +'<b>Matches.</b> Bo3: an objective mode, Slayer, then another objective mode. The higher your team rating (GEN), the better your odds, but nothing is decided in advance.<br><br>'
         +'<b>The snatch.</b> Win a match and you take the rarest card of your opponent. Lose and you lose one card and you are out. Your other cards come back after the tournament.<br><br>'
         +'<b>Bonuses.</b> Cohesion: 2, 3 or 4 cards from the same team (+2, +4, +7). 2 Slayer, 1 Objective, 1 Support lineup (+4). In-form players 🔥 (+3). Each series also has a favourite map or mode.<br><br>'
-        +'<b>Levels.</b> Mon and Thu Platinum (commons), Tue and Fri Diamond (up to uncommons), Wed and Sat Onyx (up to very rares), Sunday Champion (all but Secrets). At least 4 entrants, otherwise everything is refunded.<br><br>'
-        +'<b>Rewards.</b> Points for every match won, and a cash prize for the winner.')+'</div>';
+        +'<b>Levels.</b> Mon and Thu Platinum (commons), Tue and Fri Diamond (up to uncommons), Wed and Sat Onyx (up to very rares), Sunday Champion (all but Secrets). At least 2 entrants, otherwise everything is refunded.<br><br>'
+        +'<b>Rewards.</b> Points for every match won, and a cash prize for the winner (full prize from 8 entrants, reduced below). At least 2 entrants needed; with an odd number, the best-ranked player gets a BYE.')+'</div>';
       h+='<div style="text-align:center;margin-top:8px"><button type="button" class="btn" onclick="window.snatchTuto&&window.snatchTuto()">'+T('REVOIR LE TUTO','SEE THE TUTORIAL')+'</button></div>';
     }
     box.innerHTML=h+'</div>';
@@ -5508,11 +5508,11 @@ $('#gateMute').addEventListener('click',function(){
     if(t.dataset.rm){S.team=S.team.filter(function(x){return x!==t.dataset.rm});render();return}
     if(t.dataset.pick){var id=t.dataset.pick,i=S.team.indexOf(id);if(i>=0)S.team.splice(i,1);else if(S.team.length<4)S.team.push(id);render();return}
     if(t.dataset.reg){
-      if(t.getAttribute('data-arm')!=='1'){t.setAttribute('data-arm','1');t.textContent=T('⚠ TU PEUX PERDRE UNE CARTE · CONFIRMER ?','⚠ YOU MAY LOSE A CARD · CONFIRM?');return}
+      if(t.getAttribute('data-arm')!=='1'){t.setAttribute('data-arm','1');t.style.background='#b3261e';t.style.color='#fff';t.textContent=T('⚠ TU PEUX PERDRE UNE CARTE · TOUCHE ENCORE POUR VALIDER','⚠ YOU MAY LOSE A CARD · TAP AGAIN TO CONFIRM');toast(T('Pas encore inscrit : touche le bouton rouge pour valider.','Not entered yet: tap the red button to confirm.'));return}
       S.busy=true;t.disabled=true;
       var r=await SB.rpc('snatch_register',{p_cards:S.team,p_plan:S.plan});S.busy=false;
       if(r.error){toast(r.error.message);render();return}
-      toast(T('Inscrit ! Rendez-vous à 13h.','You are in! See you at 1 pm.'));S.team=[];
+      toast(T('✓ Inscription validée ! Rendez-vous à 13h.','✓ Entry confirmed! See you at 1 pm.'));S.team=[];
       try{await loadAll();updPts()}catch(x){}
       await load();render();return;
     }
@@ -5657,7 +5657,7 @@ $('#gateMute').addEventListener('click',function(){
   window.nuiApi.legal=function(){var p=document.querySelector('#intro .proto');return p?p.textContent.trim():''};
   window.nuiApi.openNew=function(n){SSEL=n;window.nuiOpen()};
   window.nuiApi.snatch=function(){if(window.snatchOpen)window.snatchOpen()};
-  window.nuiApi.quick=function(n){SSEL=n;STOCK=STOCKS[n]||0;var k=Math.min(STOCK,300);if(k>=1)quickOpen(k)};
+  window.nuiApi.quick=function(n,m){SSEL=n;STOCK=STOCKS[n]||0;var k=Math.min(STOCK,m>0?m:300);if(k>=1)quickOpen(k)};
   window.nuiApi.buy=function(n){SSEL=n;if(n===3){toast('Le booster BoM FIGHT n’est pas en vente.');return Promise.resolve()}return buyKind('booster').then(function(){updPts()})};
   window.nuiApi.collect=function(){return collectHour().then(function(){updPts()})};
   window.nuiApi.daily=function(){return claimDaily().then(function(){updPts()})};
