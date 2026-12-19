@@ -1231,6 +1231,8 @@ window.__tr=tr;
   #nav button.dot::after{position:absolute;top:4px;right:calc(50% - 22px);margin:0;left:auto;width:9px;height:9px;background:var(--ember)}
   #feedBar{bottom:calc(60px + env(safe-area-inset-bottom))}
   #stage{margin-bottom:26px}
+  #feedBar.inflow{position:relative;bottom:auto;left:auto;right:auto;order:89;flex:none;margin:0 -16px}
+  #app:has(#feedBar.inflow) #stage{margin-bottom:0}
   #intro .proto{display:none}
 }
 </style>
@@ -4262,7 +4264,10 @@ async function hotLoad(){
     HOT=out;xtraBuild();
   }catch(e){}
 }
-function feedPos(el){try{var n=document.getElementById('nav');var r=n&&!n.hidden&&n.offsetHeight?n.getBoundingClientRect():null;if(!r||r.bottom<innerHeight-4||matchMedia('(min-width:900px)').matches){el.style.bottom='';return}var t=r.top;el.style.bottom=Math.max(0,Math.round(innerHeight-t))+'px'}catch(e){}}
+function feedPos(el){try{var n=document.getElementById('nav');var r=n&&!n.hidden&&n.offsetHeight?n.getBoundingClientRect():null;var mob=!!(r&&r.bottom>=innerHeight-4&&!matchMedia('(min-width:900px)').matches);
+  /* mobile : le bandeau entre dans le flux juste au-dessus de la barre du bas (ni trou ni chevauchement) */
+  if(mob&&el.parentNode!==n.parentNode){n.parentNode.insertBefore(el,n)}else if(!mob&&el.parentNode!==document.body){document.body.appendChild(el)}
+  el.classList.toggle('inflow',mob);el.style.bottom=''}catch(e){}}
 window.addEventListener('resize',function(){var el=document.getElementById('feedBar');if(el)feedPos(el)});
 function feedShow(){
   var el=$('#feedBar');if(!el)return;feedPos(el);
