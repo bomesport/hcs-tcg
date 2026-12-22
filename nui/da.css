@@ -245,3 +245,4 @@ select#cvAucH,select#cvCaseKind,select#cvSer,.tb-card select{padding-right:32px!
 .dce-in .cv-act{background:linear-gradient(transparent,#07080c 22%)!important;padding:24px 0 calc(14px + var(--sab))!important}
 .dce-req{padding:10px!important}
 .mk-list{margin-top:10px}
+#rank .shop-card+.shop-card,#rank .shop-h+.shop-card{margin-top:12px!important}
