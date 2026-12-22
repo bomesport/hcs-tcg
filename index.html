@@ -4,7 +4,7 @@
 <title>HCS TCG by BoM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
 /* Concept : la scène HCS, de nuit. Un booster argenté qu'on déchire au doigt sur fond de stade Halo, puis une pile de cartes qu'on retourne et qu'on jette. HCS bleu et rouge, BoM blanc et or. Ancien concept : plein écran noir et or. Un booster de forge qu'on déchire au doigt, puis une pile de cartes qu'on retourne et qu'on jette. Une seule vitrine, un seul geste à la fois. */
 :root{
@@ -1236,24 +1236,26 @@ window.__tr=tr;
   #intro .proto{display:none}
 }
 </style>
-</head><body>
+<link id="daCss" rel="stylesheet" href="nui/da.css?v=20261223">
+</head><body class="t-intro">
 <div id="app">
   <header class="bar">
-    <div class="brand"><img src="img/bom-white.png" alt="BoM"><span>HCS <b>TCG</b></span></div>
+    <button class="brand" id="brandB" type="button" aria-label="Accueil"><img src="img/bom-white.png" alt="BoM"><span class="bt">HCS TCG<small>BY BoM</small></span></button>
     <div class="mid"><span class="lbl" id="midlbl">SÉRIE 01</span><div id="dots" hidden></div></div>
-    <div class="tools"><span class="pts" id="pts" hidden>0 PTS</span><button class="ibtn" id="adminBtn" type="button" aria-label="Gérer les cartes" hidden><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><button class="snd" id="lang" type="button">EN</button><button class="snd" id="snd" type="button" aria-pressed="true">SON ON</button></div>
+    <div class="tools"><button class="hcol" id="hcol" type="button" title="Collecte" hidden><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="bgc"/><circle cx="18" cy="18" r="15" class="fgc" id="colArc"/></svg><span id="colTxt">0</span></button><div class="hfl" id="hfl" title="jours de série" hidden><i>🔥</i><b id="hStreak">0</b></div><div class="pts notr" id="pts" hidden><i class="coin"></i><span id="ptsV">0 PTS</span></div><button class="hib" id="hBell" type="button" aria-label="Notifications" hidden><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="hBellD" hidden></i></button><button class="ibtn" id="adminBtn" type="button" aria-label="Gérer les cartes" hidden><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><button class="hib" id="hMenu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span hidden><button class="snd" id="lang" type="button">EN</button><button class="snd" id="snd" type="button" aria-pressed="true">SON ON</button></span></div>
   </header>
   <a class="dcbar" id="dcBar" href="https://discord.gg/yW7k9G96U" target="_blank" rel="noopener">💬 REJOINS LE <b>DISCORD</b> · CODES PROMO ›</a>
   <div class="evwrap" id="evBar" hidden><a class="evbar" id="evLink" href="https://forms.gle/UBxCBwE9GHqSF7wg6" target="_blank" rel="noopener"></a><button class="evx" id="evX" type="button" aria-label="Fermer">×</button></div>
   <nav class="nav" id="nav" hidden>
-    <button type="button" data-tab="intro" class="on">BOOSTER</button>
-    <button type="button" data-tab="market">MARCHÉ</button>
-    <button type="button" data-tab="shop">BOUTIQUE</button>
-    <button type="button" data-tab="obj">OBJECTIFS</button>
-    <button type="button" data-tab="rank">JOUEURS</button>
-    <button type="button" data-tab="profile">PROFIL</button>
-    <button type="button" data-tab="plus" id="navPlus">PLUS</button>
+    <button type="button" data-tab="intro" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>ACCUEIL</span></button>
+    <button type="button" data-tab="market"><svg viewBox="0 0 24 24"><path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.2"/></svg><span>MARCHÉ</span><i class="nd"></i></button>
+    <button type="button" data-tab="shop"><svg viewBox="0 0 24 24"><path d="M3 5h2.5l2.2 10.5h10L20 8H6.4"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg><span>BOUTIQUE</span></button>
+    <button type="button" class="nmid" id="navOpen"><div class="hexw"><div class="hex"><div><svg viewBox="0 0 24 24"><path d="M5 4h14l-1 3H6zM6 7h12v13H6z"/><path d="M9 12h6"/></svg></div></div></div><span>OUVRIR</span></button>
+    <button type="button" id="navSnatch"><svg viewBox="0 0 24 24"><path d="M4 4l11 11M20 4L9 15"/><path d="M13 17l4-4M11 17l-4-4"/><path d="M16 16l4 4M8 16l-4 4"/></svg><span class="notr">SNATCH</span></button>
+    <button type="button" data-tab="obj"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg><span>DÉFIS</span><i class="nd"></i></button>
+    <button type="button" data-tab="profile"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="11" height="15" rx="1.5"/><path d="M9 3h10a1 1 0 0 1 1 1v13"/></svg><span>MON TCG</span></button>
   </nav>
+  <div id="feedBar" hidden></div>
   <main id="stage">
     <section id="intro" class="screen">
       <div class="packzone" id="packzone"></div>
@@ -1375,7 +1377,7 @@ window.__tr=tr;
 <div id="cardView" hidden><div class="cv-in"><div id="cvCard"></div><p id="cvInfo"></p><div class="cv-act" id="cvSellRow"><input id="cvPrice" type="number" min="1" inputmode="numeric" aria-label="Prix de vente"><button class="btn gold" id="cvSell" type="button">VENDRE</button><button class="btn" id="cvTrade" type="button">ÉCHANGER</button></div><div class="cv-act"><button class="btn gold" id="cvRec" type="button" hidden></button><button class="btn" id="cvClose" type="button">FERMER</button></div></div></div>
 <div id="dceView" hidden><div class="dce-in"><h3 id="dceT"></h3><p id="dceD"></p><div id="dceReqs"></div><div class="cv-act"><button class="btn gold" id="dceGo" type="button">VALIDER LE DÉFI</button><button class="btn" id="dceX" type="button">ANNULER</button></div></div></div>
 <div id="wheelView" hidden><div class="cv-in"><div class="wheel"><i class="wptr"></i><div id="wheelDisc"></div></div><p id="wheelMsg"></p><div class="cv-act"><button class="btn gold" id="wheelGo" type="button">TOURNER</button><button class="btn" id="wheelClose" type="button">FERMER</button></div></div></div>
-<div id="toast" hidden></div><div id="feedBar" hidden></div>
+<div id="toast" hidden></div>
 <div id="auth"><form class="auth-in" id="authForm" autocomplete="on">
   <img class="gate-hcs" src="img/hcs.png" alt="HCS">
   <div class="gate-brand">HCS <b>TCG</b></div>
@@ -1826,18 +1828,42 @@ function homeCtaSync(){
   ob.hidden=!(USER&&STOCK>=1);
   if(USER&&STOCK<1&&SSEL!==3)b.textContent='ACHETER · '+priceFor().booster+' PTS';
 }
-function plusOpen(){
-  var en=window.HCS_LANG==='en',pr=document.querySelector('#intro .proto');
-  icoSheet(en?'MORE':'PLUS',pr?esc(pr.textContent):'',[
-    [en?'PLAYERS':'JOUEURS',function(){goTab('rank')}],
-    [en?'ROAD MAP':'ROAD MAP',function(){var b=document.getElementById('rmOpen');if(b)b.click()}],
-    [en?'PATCH NOTES':'PATCHNOTE',function(){patchOpen()}],
-    ['FORUM DISCORD',function(){window.open('https://discord.com/channels/751458464680902858/1561021252553023549','_blank','noopener')}]]);
+/* ---------- en-tête et menu ---------- */
+function headSync(){
+  var h=CFG.hourly||{rate:10},mx=h.rate*(typeof hourCap==='function'?hourCap():10),g=USER?hourPending():0,k=mx?Math.min(1,g/mx):0;
+  var c=$('#hcol');c.hidden=!USER;c.classList.toggle('full',k>=1);c.title='Collecte · '+g+' / '+mx+' PTS';
+  $('#colArc').style.strokeDashoffset=94.2*(1-k);$('#colTxt').textContent=g?'+'+g:'0';
+  $('#hfl').hidden=!(USER&&STREAK);$('#hStreak').textContent=STREAK||0;
+  var w=(WALERT||[]).some(function(x){return !x.seen});
+  $('#hBell').hidden=!USER;$('#hBellD').hidden=!w;
 }
-document.getElementById('nav').addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('#navPlus');if(!b)return;
-  e.stopPropagation();e.preventDefault();plusOpen();
-},true);
+setInterval(function(){if(USER&&!document.hidden)headSync()},20000);
+$('#hcol').onclick=function(){if(hourPending()<1){toast('Collecte vide · reviens plus tard');return}collectHour().then(function(){updPts()})};
+$('#hBell').onclick=function(){
+  if((WALERT||[]).some(function(x){return !x.seen})){goTab('market');var b=document.querySelector('#mkTabs [data-mk=want],#mkTabs [data-k=want]');if(b)b.click();return}
+  toast('Rien de nouveau pour l’instant.')};
+$('#brandB').onclick=function(){if(USER&&stage!=='opening')goTab('intro')};
+$('#navOpen').onclick=function(){if(stage==='opening')return;goTab('intro');if(!nuiIsOff()&&window.nuiOpen)window.nuiOpen()};
+$('#navSnatch').onclick=function(){if(window.snatchOpen)window.snatchOpen()};
+function menuClose(){var m=$('#menuD');if(m)m.classList.remove('on')}
+$('#hMenu').onclick=function(){
+  var en=window.HCS_LANG==='en',m=$('#menuD'),pr=document.querySelector('#intro .proto');
+  if(!m){m=document.createElement('div');m.id='menuD';document.body.appendChild(m);m.addEventListener('click',function(e){if(e.target===m)menuClose()})}
+  var L=[];
+  if(USER)L.push(['💬',en?'CHAT':'CHAT','',function(){goTab('intro');setTimeout(function(){var f=$('#hubF');if(f&&f.contentWindow.openChat)f.contentWindow.openChat(true)},150)}],
+    ['🏅',en?'PLAYERS':'JOUEURS','',function(){goTab('rank')}]);
+  L.push(['🗺️','ROAD MAP','',function(){var b=document.getElementById('rmOpen');if(b)b.click()}],
+    ['📝',en?'PATCH NOTES':'PATCHNOTE','',function(){patchOpen()}],
+    ['👾','DISCORD','',function(){window.open(DISCORD_URL,'_blank','noopener')}],
+    ['🔊',en?'SOUND':'SON',soundOn?'ON':'OFF',function(){$('#snd').click()},1],
+    ['🌍',en?'LANGUAGE':'LANGUE',en?'EN':'FR',function(){$('#lang').click()}]);
+  m.innerHTML='<div class="md notr"><h3>MENU<button type="button" aria-label="Fermer">×</button></h3>'+L.map(function(x,i){return '<button class="mi" type="button" data-i="'+i+'"><i>'+x[0]+'</i>'+x[1]+(x[2]?'<em>'+x[2]+'</em>':'')+'</button>'}).join('')+'<p></p></div>';
+  if(pr)m.querySelector('p').textContent=pr.textContent.trim();
+  m.querySelector('h3 button').onclick=menuClose;
+  m.querySelectorAll('.mi').forEach(function(b){b.onclick=function(){var x=L[+b.dataset.i];x[3]();if(x[4])b.querySelector('em').textContent=soundOn?'ON':'OFF';else menuClose()}});
+  requestAnimationFrame(function(){m.classList.add('on')});
+};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')menuClose()});
 function buildPack(){
   var slabs='',zs=[-4,-2,0,2,4],cs=['#2a2f38','#8d96a3','#2a2f38','#8d96a3','#2a2f38'];
   zs.forEach(function(z,i){slabs+='<div class="slab clipme" style="transform:translateZ('+z+'px);background:'+cs[i]+'"></div>'});
@@ -2469,7 +2495,7 @@ function rarN(r){return RAR[r].n}
 function updMid(){$('#midlbl').textContent=CFG.unlocked.length>1?'SÉRIES 01-0'+sd(Math.max.apply(null,CFG.unlocked.filter(function(x){return x!==7}))):'SÉRIE 01'}
 function updPts(){
   STOCK=STOCKS[SSEL]||0;
-  var p=$('#pts');p.hidden=!USER;p.textContent=PTS+' PTS';
+  var p=$('#pts');p.hidden=!USER;$('#ptsV').textContent=fmtPts(PTS)+' PTS';try{headSync()}catch(e){}
   var n=$('#nav');if(n)n.hidden=!USER;
   var empty=!!USER&&STOCK<1;
   $('#costLine').textContent=empty?'BOOSTER ÉPUISÉ':'BOOSTERS EN STOCK : '+STOCK;
@@ -2729,6 +2755,9 @@ function sumBilan(){
   el.innerHTML=[4,3,2,1,0].map(function(r){return '<span class="cf-chip r'+r+(cn[r]?' has':'')+'">'+RAR[r].n+' <b>'+cn[r]+'</b></span>'}).join('')+'<span class="cf-chip nw">NOUVELLES <b>'+Object.keys(nw).length+'</b></span>';
 }
 async function quickOpen(n){
+  /* displays, cases et lots : même séquence 3D que le prototype */
+  if(window.nuiOpen&&!nuiIsOff()){n=Math.min(n,300,STOCK);if(n<1)return;if(n===1){window.nuiOpen();return}
+    window.nuiOpen(n===288?{kind:'case',n:n}:n===24?{kind:'display',n:n}:{kind:n>48?'case':'display',n:n,label:'LOT DE '+n});return}
   if(['shop','intro','summary'].indexOf(stage)<0||CF.busy)return;
   CF.busy=true;
   var r;try{r=await openPacks(n)}catch(e){r={error:e}}
@@ -2745,7 +2774,8 @@ async function quickOpen(n){
 }
 function setNav(t){
   if(t==='lib')t='profile';
-  var pl=document.getElementById('navPlus');if(pl)pl.classList.toggle('on',t==='rank'||t==='profile');
+  var ns=document.getElementById('navSnatch'),sx=document.getElementById('snx');if(ns)ns.classList.remove('on');if(sx)sx.hidden=true;
+  document.body.className=document.body.className.replace(/\bt-\w+/g,'').trim()+' t-'+t;
   Array.prototype.forEach.call(document.querySelectorAll('#nav [data-tab]'),function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t)});
 }
 function goTab(t){
@@ -3468,7 +3498,7 @@ function dceRender(l,cl,card,rewT,prog){
   if(arc.length){
     var ad=document.createElement('details');ad.className='ach-done';
     var ok=arc.filter(function(ch){return cl['d:'+ch.id]}).length;
-    ad.innerHTML='<summary>📦 '+(LANG==='en'?'ARCHIVED CHALLENGES':'DÉFIS ARCHIVÉS')+' ('+ok+'/'+arc.length+')</summary><p class="sum-best">'+(LANG==='en'?'Older series challenges: you can still complete them.':'Défis des anciennes séries : tu peux toujours les relever.')+'</p>';
+    ad.innerHTML='<summary>📦 '+(window.HCS_LANG==='en'?'ARCHIVED CHALLENGES':'DÉFIS ARCHIVÉS')+' ('+ok+'/'+arc.length+')</summary><p class="sum-best">'+(window.HCS_LANG==='en'?'Older series challenges: you can still complete them.':'Défis des anciennes séries : tu peux toujours les relever.')+'</p>';
     arc.forEach(function(ch){dceCard(ch,ad)});l.appendChild(ad);
   }
   var ml=medalList(Object.keys(cl));
@@ -3777,7 +3807,6 @@ document.addEventListener('keydown',function(e){
   }
 });
 
-(function(){var N={intro:'OUVRIR',obj:'DÉFIS',profile:'MON TCG'};Object.keys(N).forEach(function(k){var b=document.querySelector('#nav [data-tab='+k+']');if(b)b.textContent=N[k]})})();
 
 /* ----- Tutoriels visuels (1re visite) ----- */
 var TUTO_DCE=[
@@ -3926,7 +3955,7 @@ FOILTXT4='<div class="pkx pkx4"><div class="pkx-fr"></div><div class="pkx-fr2"><
    MAJ 18 OCTOBRE : coffre (displays/cases scellés), GOLD, tombola,
    offres d'achat, scellés au marché, patchnote, bandeaux
    =================================================================== */
-var BOXI={},MYBOX=[],GOLD={},LEGLEFT={},TB=null,TBSEEN='',XTRA=[],HCS_VER='2026.12.18',GOLDDONE=0;
+var BOXI={},MYBOX=[],GOLD={},LEGLEFT={},TB=null,TBSEEN='',XTRA=[],HCS_VER='2026.12.22',GOLDDONE=0;
 try{TBSEEN=localStorage.getItem('hcs_tb')||''}catch(e){}
 var DISCORD_URL='https://discord.gg/yW7k9G96U';
 
@@ -4012,6 +4041,7 @@ function shopRender(){
   Array.prototype.forEach.call(el.querySelectorAll('[data-bopen]'),function(b){
     b.onclick=async function(){
       var id=+b.getAttribute('data-bopen'),bx=MYBOX.filter(function(x){return x.id===id})[0];
+      if(bx&&openSealed3d(bx))return;
       if(b.getAttribute('data-arm')!=='1'){b.setAttribute('data-arm','1');b.textContent='OUVRIR ? (définitif)';setTimeout(function(){if(b.isConnected){b.setAttribute('data-arm','0');b.textContent='OUVRIR'}},3500);return}
       b.disabled=true;var r=await SB.rpc('open_box',{p_id:id});
       if(r.error){toast(r.error.message);b.disabled=false;return}
@@ -4052,7 +4082,15 @@ async function buyKind(kind){
 }
 
 /* ----- ouverture d'un booster GOLD (révélation carte par carte) ----- */
+function nuiIsOff(){try{return !!localStorage.getItem('nui_off')}catch(e){return false}}
+/* ouvre un scellé (display ou case) dans la séquence 3D : rien n'est consommé avant le geste du joueur */
+function openSealed3d(b){
+  if(!window.nuiOpen||nuiIsOff())return false;
+  SSEL=b.series;STOCK=STOCKS[SSEL]||0;
+  window.nuiOpen({kind:b.kind==='case'?'case':'display',box:b.id,n:b.kind==='case'?288:24});return true;
+}
 async function openGold(s){
+  if(window.nuiOpen&&!nuiIsOff()){window.nuiOpen({kind:'display',gold:1,n:1,label:'GOLD'});return}
   if(CF.busy||['shop','intro','summary','lib','profile'].indexOf(stage)<0)return;
   CF.busy=true;
   OPEN=SB.rpc('open_gold',{p_series:s}).then(function(r){if(r.data)r.data=[r.data];return r});
@@ -4062,6 +4100,7 @@ async function openGold(s){
 }
 /* plusieurs GOLD d'un coup : open_gold appelé n fois à la suite (1 GOLD = 1 appel serveur), puis récap direct */
 async function openGoldN(n){
+  if(window.nuiOpen&&!nuiIsOff()){n=Math.max(1,Math.min(n|0,48));window.nuiOpen({kind:'display',gold:1,n:n,label:n+' GOLD'});return}
   if(CF.busy||['shop','intro','summary','lib','profile'].indexOf(stage)<0)return;
   n=Math.max(1,Math.min(n|0,50));if(n===1){var f=null;Object.keys(GOLD||{}).forEach(function(k){if(GOLD[k]>0&&f===null)f=+k});return openGold(f)}
   CF.busy=true;toast('Ouverture de '+n+' GOLD…');
@@ -4265,13 +4304,8 @@ async function hotLoad(){
     HOT=out;xtraBuild();
   }catch(e){}
 }
-function feedPos(el){try{var n=document.getElementById('nav');var r=n&&!n.hidden&&n.offsetHeight?n.getBoundingClientRect():null;var mob=!!(r&&r.bottom>=innerHeight-4&&!matchMedia('(min-width:900px)').matches);
-  /* mobile : le bandeau entre dans le flux juste au-dessus de la barre du bas (ni trou ni chevauchement) */
-  if(mob&&el.parentNode!==n.parentNode){n.parentNode.insertBefore(el,n)}else if(!mob&&el.parentNode!==document.body){document.body.appendChild(el)}
-  el.classList.toggle('inflow',mob);el.style.bottom=''}catch(e){}}
-window.addEventListener('resize',function(){var el=document.getElementById('feedBar');if(el)feedPos(el)});
 function feedShow(){
-  var el=$('#feedBar');if(!el)return;feedPos(el);
+  var el=$('#feedBar');if(!el)return;
   var okStage=['intro','summary','lib','rank','market','shop','profile'].indexOf(stage)>=0,n=FEED.length+XTRA.length;
   if(!USER||!n||!okStage){el.hidden=true;return}
   var i=feedI%n;
@@ -4426,11 +4460,18 @@ var PATCH2={
  ],ok:'GOT IT!',dc:'JOIN THE DISCORD'}
 };
 function patchOpen(){
-  var P=PATCH3[window.HCS_LANG==='en'?'en':'fr'],ov=$('#patchNote');
+  var en=window.HCS_LANG==='en',P=PATCH4[en?'en':'fr'],O=PATCH3[en?'en':'fr'],ov=$('#patchNote');
+  function li(L){return '<ul>'+L.map(function(x){return '<li><i>'+x[0]+'</i><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></li>'}).join('')+'</ul>'}
   if(!ov){ov=document.createElement('div');ov.id='patchNote';document.body.appendChild(ov)}
-  ov.innerHTML='<div class="pn-in"><div class="pn-s">'+esc(P.s)+'</div><h2>'+esc(P.t)+'</h2><ul>'+majList(P).map(function(x){return '<li><i>'+x[0]+'</i><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></li>'}).join('')+'</ul><div class="cv-act"><a class="btn" href="'+DISCORD_URL+'" target="_blank" rel="noopener">'+esc(P.dc)+'</a><button class="btn gold" id="pnOk" type="button">'+esc(P.ok)+'</button></div></div>';
-  ov.hidden=false;
-  $('#pnOk').onclick=function(){ov.hidden=true;try{localStorage.setItem('hcs_patch',HCS_VER)}catch(e){}};
+  ov.innerHTML='<div class="pn-in notr"><div class="pn-s">'+esc(P.s)+'</div><h2>'+esc(P.t)+'</h2>'
+    +'<div class="pn-sn"><img src="nui/snatch-promo.webp?v=1" width="1200" height="675" alt="'+esc(P.sn.alt)+'"><h3>'+esc(P.sn.h)+'</h3><p>'+esc(P.sn.p)+'</p><ol>'+P.sn.l.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol><button class="btn gold" id="pnSn" type="button">'+esc(P.sn.b)+'</button></div>'
+    +li(MAJG>0?majList(O).slice(0,1).concat(P.l):P.l)
+    +'<details class="pn-old"><summary>'+esc(O.t)+'</summary>'+li(O.l)+'</details>'
+    +'<div class="cv-act"><a class="btn" href="'+DISCORD_URL+'" target="_blank" rel="noopener">'+esc(P.dc)+'</a><button class="btn gold" id="pnOk" type="button">'+esc(P.ok)+'</button></div></div>';
+  ov.hidden=false;ov.scrollTop=0;
+  function done(){ov.hidden=true;try{localStorage.setItem('hcs_patch',HCS_VER)}catch(e){}}
+  $('#pnOk').onclick=done;
+  $('#pnSn').onclick=function(){done();if(window.snatchOpen)window.snatchOpen()};
 }
 function seasonSplash(done){
   var P=PATCH3[window.HCS_LANG==='en'?'en':'fr'],sp=document.createElement('div');sp.id='seasonFx';
@@ -4467,6 +4508,7 @@ function sealSync(){
   Array.prototype.forEach.call(host.querySelectorAll('[data-sk]'),function(bt){
     var g=grp[bt.getAttribute('data-sk')],lab=bt.textContent;
     bt.onclick=async function(){
+      if(openSealed3d({id:g.ids[0],kind:g.kind,series:g.series}))return;
       if(bt.getAttribute('data-arm')!=='1'){bt.setAttribute('data-arm','1');bt.textContent='CONFIRMER ? (définitif)';setTimeout(function(){if(bt.isConnected){bt.setAttribute('data-arm','0');bt.textContent=lab}},3500);return}
       bt.disabled=true;
       var r=await SB.rpc('open_box',{p_id:g.ids[0]});
@@ -5073,10 +5115,32 @@ function icoSync(){
 (function(){var a=giftSync,b=goldSync;giftSync=function(){a();try{icoSync()}catch(e){}};goldSync=function(){b();try{icoSync()}catch(e){}}})();
 function n1Own(id){return ((typeof COPIES!=='undefined'&&COPIES&&COPIES[id])||[]).some(function(x){return x.s===1})?1:0}
 function visDef(a){return (a||[]).filter(function(x){return !(x&&x.h)})}
+var PATCH4={
+ fr:{t:'MAJ DU 22 DÉCEMBRE',s:'NOUVELLE INTERFACE · CHAT · SNATCH',
+  sn:{h:'VIENS JOUER À SNATCH',alt:'Un match SNATCH vu de dessus, sur la map Empyrean',p:'Tu inscris 4 cartes, elles jouent un vrai Bo3 sur les maps de Halo, et le gagnant repart avec une carte du perdant.',
+   l:['Inscris ton T4 avant 13 h, le tournoi se joue tous les jours.','Regarde tes matchs en replay : kills, objectifs, score, MVP.','Gagne des points à chaque match gagné, et le cashprize si tu finis champion.'],b:'INSCRIRE MON T4'},
+  l:[
+  ['🎨','Une nouvelle interface partout','Marché, boutique, défis, collection, SNATCH : tous les onglets sont refaits, avec des textes plus gros. La barre du bas te suit partout, avec OUVRIR au milieu.'],
+  ['💬','Un chat dans le jeu','Il est sur l’accueil. Il faut avoir ouvert 3 boosters pour écrire, et les liens sont bloqués. Reste correct avec les autres.'],
+  ['📦','Displays, cases et GOLD en 3D','Tu renverses la boîte et tout tombe au sol, avec les vraies cartes et un résumé de tes hits à la fin.'],
+  ['☰','Le menu en haut à droite','JOUEURS, road map, patchnote, Discord, son et langue sont rangés là.'],
+  ['🔧','Réparé','Les « Défis archivés » s’affichent de nouveau dans DÉFIS › DÉFIS D’ÉQUIPE.']
+ ],ok:'C’EST PARTI !',dc:'REJOINDRE LE DISCORD'},
+ en:{t:'DECEMBER 22 UPDATE',s:'NEW INTERFACE · CHAT · SNATCH',
+  sn:{h:'COME PLAY SNATCH',alt:'A SNATCH match seen from above, on the Empyrean map',p:'You enter 4 cards, they play a real Bo3 on Halo maps, and the winner leaves with one of the loser’s cards.',
+   l:['Enter your squad before 1 pm (Paris time), there is a tournament every day.','Watch your matches back: kills, objectives, score, MVP.','Earn points for every match won, plus the cash prize if you finish champion.'],b:'ENTER MY SQUAD'},
+  l:[
+  ['🎨','A new interface everywhere','Market, shop, challenges, collection, SNATCH: every tab is redone, with bigger text. The bottom bar follows you everywhere, with OPEN in the middle.'],
+  ['💬','A chat in the game','It is on the home screen. You need 3 opened boosters to write, and links are blocked. Be nice to each other.'],
+  ['📦','Displays, cases and GOLD in 3D','Tip the box over and everything falls out, with the real cards and a summary of your hits at the end.'],
+  ['☰','The menu at the top right','PLAYERS, road map, patch notes, Discord, sound and language are in there.'],
+  ['🔧','Fixed','“Archived challenges” show up again in CHALLENGES › TEAM CHALLENGES.']
+ ],ok:'LET’S GO!',dc:'JOIN THE DISCORD'}
+};
 var PATCH3={
  fr:{t:'MAJ DU 18 DÉCEMBRE',s:'HCS TCG 03 · SNATCH BÊTA · NOUVELLE OUVERTURE',l:[
   ['🆕','Série HCS TCG 03','185 cartes : pros et joueurs ranked, les équipes de la saison 6 de la HDC, les FRENCH CHAMPION et BoM Ascend.'],
-  ['⚔️','SNATCH (bêta)','Nouveau mode tournoi chaque jour à 13 h : inscris un T4 de 4 cartes, les duels se jouent tout seuls en Bo3. Le gagnant d’un duel prend une carte du perdant. Menu PLUS › SNATCH. C’est une bêta : en cas de bug, inscriptions et cartes sont rendues.'],
+  ['⚔️','SNATCH (bêta)','Nouveau mode tournoi chaque jour à 13 h : inscris un T4 de 4 cartes, les duels se jouent tout seuls en Bo3. Le gagnant d’un duel prend une carte du perdant. Onglet SNATCH. C’est une bêta : en cas de bug, inscriptions et cartes sont rendues.'],
   ['📦','Nouvel accueil et nouvelle ouverture','Un accueil tout neuf (collecte, roue, tombola, activité, marché) et des boosters en 3D : déchirure au doigt, display et case à renverser, sons de hits.'],
   ['⚒️','FORGE','5 exemplaires d’une même Légendaire donnent 1 Mythique FORGÉE. Les 5 retournent dans les boosters. 3 FORGÉES max par carte, 1 forge par semaine. Une FORGÉE peut être sacrifiée pour 50 000 PTS.'],
   ['🎯','Défis TCG 03','8 nouveaux défis d’équipe pour TCG 03, dont un spécial Noël. Les défis des anciennes séries sont rangés dans « Défis archivés » et restent faisables.'],
@@ -5090,7 +5154,7 @@ var PATCH3={
  ],ok:'C’EST PARTI !',dc:'REJOINDRE LE DISCORD',g:['🎁','PTS offerts','Cadeau de retour pour la sortie de la série, une seule fois par joueur.']},
  en:{t:'DECEMBER 18 UPDATE',s:'HCS TCG 03 · SNATCH BETA · NEW OPENING',l:[
   ['🆕','HCS TCG 03 series','185 cards: pros and ranked players, the HDC season 6 teams, the FRENCH CHAMPIONS and BoM Ascend.'],
-  ['⚔️','SNATCH (beta)','New daily tournament at 1 pm: enter a 4-card squad, duels play out on their own in Bo3. The winner of a duel takes one of the loser’s cards. Menu PLUS › SNATCH. It is a beta: if anything breaks, entries and cards are returned.'],
+  ['⚔️','SNATCH (beta)','New daily tournament at 1 pm: enter a 4-card squad, duels play out on their own in Bo3. The winner of a duel takes one of the loser’s cards. SNATCH tab. It is a beta: if anything breaks, entries and cards are returned.'],
   ['📦','New home and new opening','A brand new home screen (collect, wheel, raffle, activity, market) and 3D boosters: tear with your finger, displays and cases to tip over, hit sounds.'],
   ['⚒️','FORGE','5 copies of the same Legendary make 1 FORGED Mythic. The 5 go back into the boosters. 3 FORGED max per card, 1 forge a week. A FORGED card can be sacrificed for 50,000 PTS.'],
   ['🎯','TCG 03 challenges','8 new team challenges for TCG 03, including a Christmas one. Older series challenges are in “Archived challenges” and can still be completed.'],
@@ -5108,7 +5172,7 @@ async function majBoot(seen){
   var first=null;
   try{var r=await SB.rpc('claim_maj_bonus');if(!r.error&&r.data){first=!!r.data.first;MAJG=r.data.granted||0;if(MAJG&&r.data.pts!=null){PTS=r.data.pts;updPts()}}}catch(e){}
   if(first===null){if(!seen)seasonSplash(patchOpen);else if(seen!==HCS_VER)patchOpen();return}
-  if(first)seasonSplash(patchOpen);
+  if(first)seasonSplash(patchOpen);else if(seen!==HCS_VER)patchOpen();
   try{localStorage.setItem('hcs_patch',HCS_VER)}catch(e){}
 }
 
@@ -5363,7 +5427,7 @@ $('#gateMute').addEventListener('click',function(){
   +'#snx .sx-help{font-size:12.5px;line-height:1.45;opacity:.9}#snx .sx-help b{color:#ffd36b}'
   +'@media(min-width:900px){#snx .sx-b,#snx .sx-tabs{max-width:760px;margin:0 auto;width:100%}#snx .sx-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}';
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-  var box=document.createElement('div');box.id='snx';box.hidden=true;document.body.appendChild(box);
+  var box=document.createElement('div');box.id='snx';box.hidden=true;document.getElementById('stage').appendChild(box);
 
   function tierName(i){var n=(S.st&&S.st.cfg&&S.st.cfg.tiers)||['Platine','Diamant','Onyx','Champion'];return n[i]||''}
   function maxR(i){var m=(S.st&&S.st.cfg&&S.st.cfg.max)||[0,1,2,4];return m[i]}
@@ -5553,7 +5617,7 @@ $('#gateMute').addEventListener('click',function(){
   }
   box.addEventListener('click',async function(e){
     var t=e.target.closest('[data-x],[data-tab],[data-pick],[data-rm],[data-plan],[data-reg],[data-unreg],[data-f],[data-day],[data-watch],[data-seen]');if(!t)return;
-    if(t.dataset.x){box.hidden=true;return}
+    if(t.dataset.x){goTab('intro');return}
     if(t.dataset.tab){S.tab=t.dataset.tab;render();return}
     if(t.dataset.day){S.day=t.dataset.day;render();return}
     if(t.dataset.seen){markSeen(curT().t);render();return}
@@ -5582,17 +5646,10 @@ $('#gateMute').addEventListener('click',function(){
   });
   window.snatchOpen=async function(){
     if(!USER){toast(T('Connecte-toi pour jouer à SNATCH','Log in to play SNATCH'));return}
-    box.hidden=false;render();
+    if(stage==='opening')return;setNav('snatch');document.getElementById('navSnatch').classList.add('on');box.hidden=false;render();
     if(await load()){if(S.st.last&&!S.st.me&&S.st.last.t&&Date.now()-new Date(S.st.last.t.ran_at||0)<6*3600000)S.tab='res';render();await loadHist();render()}
   };
   setInterval(function(){if(!box.hidden&&S.tab==='t4')render()},60000);
-  /* entrée dans le menu PLUS */
-  var _po=plusOpen;
-  plusOpen=function(){
-    var _is=icoSheet;
-    icoSheet=function(t,d,acts){icoSheet=_is;acts=[['⚔ SNATCH '+T('BÊTA','BETA'),function(){window.snatchOpen()}]].concat(acts);return _is(t,d,acts)};
-    try{return _po.apply(this,arguments)}finally{icoSheet=_is}
-  };
   /* compte gelé : le jeu le dit à la connexion */
   window.hcsStatus=async function(){
     try{
@@ -5607,12 +5664,52 @@ $('#gateMute').addEventListener('click',function(){
 /* ===== Nouvelle ouverture 3D (nui/ouverture.html, même origine) ===== */
 (function(){
   function stockOf(n){return STOCKS[n]||0}
+  var NBULK=null,CCSS='',OBX={};
+  function packOut(packs){
+    var all=[],out=packs.map(function(pk){var ps=pullsFrom([pk]);all=all.concat(ps);return {god:!!pk.god,cards:ps}});
+    markNew(all);
+    out.forEach(function(pk){pk.cards=pk.cards.map(function(p){return {id:p.id,n:p.n,r:p.r,team:p.t,img:p.img,v:p.v,serial:p.serial,isNew:p.isNew}})});
+    try{updPts()}catch(e){}
+    return {packs:out,pts:PTS};
+  }
   function prOf(n){var o=SSEL;SSEL=n;var p=priceFor().booster;SSEL=o;return p}
   window.nuiApi={
     init:function(){
       var L=serList(),series=L.map(function(n){return {n:n,name:serName(n),pr:prOf(n),st:stockOf(n)}});
       var cur=Math.max(0,L.indexOf(SSEL));
-      return {series:series,cur:cur,pts:PTS,recycle:CFG.recycle||[],lang:(typeof LANG!=='undefined'?LANG:'fr')};
+      var bk=NBULK;NBULK=null;
+      return {series:series,cur:cur,pts:PTS,recycle:CFG.recycle||[],lang:window.HCS_LANG==='en'?'en':'fr',bulk:bk};
+    },
+    /* rendu réel d'une carte + règles CSS des cartes, pour l'écran d'ouverture */
+    face:function(id,serial,sm){
+      var c=CBYID[id];if(!c)return '';var d=cardD(c);d.serial=serial||'';
+      return ('<div class="'+(sm?'mini':'bigc')+' r'+c.r+(c.v==='holo'?' vh':'')+'"><div class="face front">'+frontHTML(d,sm)+'</div></div>').replace(/(["'(])img\//g,'$1../img/');
+    },
+    cardCss:function(){
+      if(CCSS)return CCSS;var out=[];
+      Array.prototype.forEach.call(document.styleSheets,function(ss){
+        if(ss.ownerNode&&ss.ownerNode.id==='daCss')return;var L;try{L=ss.cssRules}catch(e){return}
+        Array.prototype.forEach.call(L,function(r){var t=r.selectorText||'';
+          if(r.type===7||(t&&/(^|[\s,.])(front|face|in|holo|glare|mini|bigc|vh|fx|tprobe|r[0-4])\b|\.(f|fo|hv|vhs|gl|fz)-|^\.[a-z]+-/.test(t)&&!/#/.test(t)))out.push(r.cssText)})});
+      return CCSS=(':host{container-type:inline-size;display:block;position:relative}*{box-sizing:border-box}.hcsc{--display:"Bebas Neue",Impact,sans-serif;--serif:"Playfair Display",Georgia,serif;--bone:#F5F5F5;--ink:#05070b;--gold:#D4AF37;--ember:#F23220;--hcs:#3D7FF0;--hcs2:#8db8ff;--steel:#9aa0a8;--mw:100cqw;font-family:var(--serif);color:var(--bone);position:absolute;inset:0}'
+        +out.join('\n').replace(/url\((["']?)img\//g,'url($1../img/')+'.hcsc .mini,.hcsc .bigc{--cw:100cqw!important;width:100%!important;height:100%!important;margin:0}');
+    },
+    /* scellé : le serveur l'ouvre (24 ou 288 boosters dans le stock), puis on ouvre ces boosters */
+    openBox:function(id,n,ser){
+      if(OBX[id])return window.nuiApi.open(n,ser);
+      return SB.rpc('open_box',{p_id:id}).then(function(r){
+        if(r.error)throw new Error(r.error.message);
+        OBX[id]=1;MYBOX=MYBOX.filter(function(b){return b.id!==id});SLSIG='';
+        STOCKS[ser]=(STOCKS[ser]||0)+(+r.data||n);return window.nuiApi.open(n,ser);
+      });
+    },
+    /* n GOLD : 1 appel serveur par booster */
+    openGold:async function(n){
+      var packs=[],err=null;
+      for(var i=0;i<n;i++){var r;try{r=await SB.rpc('open_gold',{p_series:0})}catch(e){r={error:e}}
+        if(!r||r.error||!r.data){err=(r&&r.error&&r.error.message)||'Ouverture impossible';break}packs.push(r.data)}
+      if(!packs.length)throw new Error(err);if(err)toast(packs.length+' GOLD ouverts (arrêt : '+err+')');
+      GBSIG='';return packOut(packs);
     },
     open:function(n,ser){
       return new Promise(function(res,rej){
@@ -5620,12 +5717,7 @@ $('#gateMute').addEventListener('click',function(){
         SSEL=ser;
         openPacks(n).then(function(r){
           if(!r||r.error||!r.data){rej(new Error((r&&r.error&&r.error.message)||'Ouverture impossible'));return}
-          var packs=r.data;decStock(packs.length);
-          var all=[],out=packs.map(function(pk){var ps=pullsFrom([pk]);all=all.concat(ps);return {god:!!pk.god,cards:ps}});
-          markNew(all);
-          out.forEach(function(pk){pk.cards=pk.cards.map(function(p){return {id:p.id,n:p.n,r:p.r,team:p.t,img:p.img,v:p.v,serial:p.serial,isNew:p.isNew}})});
-          try{updPts()}catch(e){}
-          res({packs:out,pts:PTS});
+          decStock(r.data.length);res(packOut(r.data));
         },function(e){rej(e)});
       });
     },
@@ -5635,13 +5727,13 @@ $('#gateMute').addEventListener('click',function(){
   function nuiClose(){
     var o=document.getElementById('nuiOv');if(o)o.remove();
     document.body.style.overflow='';
-    try{loadAll().then(function(){updPts();buildPack();checkAch()})}catch(e){}
+    try{loadAll().then(function(){updPts();buildPack();checkAch();if(stage!=='intro')refreshViews()})}catch(e){}
   }
-  window.nuiOpen=function(){
-    if(document.getElementById('nuiOv'))return;
+  window.nuiOpen=function(bulk){
+    if(document.getElementById('nuiOv'))return;NBULK=bulk&&bulk.kind?bulk:null;
     var o=document.createElement('div');o.id='nuiOv';
     o.style.cssText='position:fixed;inset:0;z-index:9000;background:#07090d';
-    o.innerHTML='<iframe src="nui/ouverture.html?v=20261218" style="border:0;width:100%;height:100%;display:block" allow="autoplay"></iframe>';
+    o.innerHTML='<iframe src="nui/ouverture.html?v=20261223b" style="border:0;width:100%;height:100%;display:block" allow="autoplay"></iframe>';
     document.body.appendChild(o);document.body.style.overflow='hidden';
   };
 })();
@@ -5663,10 +5755,10 @@ $('#gateMute').addEventListener('click',function(){
   };
   if(new Date()<=end){
     var st=document.createElement('style');
-    st.textContent='header::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:repeating-linear-gradient(90deg,#c8102e 0 18px,#f5c542 18px 22px,#1f7a3a 22px 40px,#f5c542 40px 44px);opacity:.85;pointer-events:none}header{position:relative}'
+    st.textContent='.xm-off::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:repeating-linear-gradient(90deg,#c8102e 0 18px,#f5c542 18px 22px,#1f7a3a 22px 40px,#f5c542 40px 44px);opacity:.85;pointer-events:none}header{position:relative}'
       +'.noel-hat{display:inline-block;margin-left:6px;font-size:.9em}';
     document.head.appendChild(st);
-    var br=document.querySelector('header .brand span');if(br){var h=document.createElement('span');h.className='noel-hat';h.textContent='🎄';br.appendChild(h)}
+    var br=document.querySelector('header .brand small');if(br){var h=document.createElement('span');h.className='noel-hat';h.textContent='🎄';br.appendChild(h)}
     window.hcsSnow(document.body,40);
   }
 })();
@@ -5705,8 +5797,28 @@ $('#gateMute').addEventListener('click',function(){
       feed:(FEED||[]).map(function(f){var c=CBYID[f.card_id];return {pseudo:f.pseudo,card:c?c.n:f.card_id,r:f.rarity,god:!!f.god,at:f.created_at||f.at||f.ts,tag:isSec(c)?'SECRET':c&&c.v==='fight'?'BoM FIGHT':''}})
     };
   };
+  /* chat du jeu : lecture légère (seulement les nouveaux messages), écriture par le serveur.
+     Tant que la partie serveur n'est pas installée, le panneau Discord reste affiché. */
+  var CH={ok:null,after:0,list:[]};
+  window.nuiApi.chat=async function(){
+    if(!USER||!SB||CH.ok===false)return CH;
+    var r;try{r=await SB.rpc('chat_list',{p_after:CH.after})}catch(e){return CH}
+    if(r.error){if(CH.ok===null&&/PGRST202|42883/.test(r.error.code||''))CH.ok=false;return CH}
+    CH.ok=true;CH.me=USER.id;CH.mod=!!(CFG.chat&&(CFG.chat.mods||[]).indexOf(USER.id)>=0);
+    (r.data||[]).forEach(function(m){if(m.id>CH.after)CH.after=m.id;if(!CH.list.some(function(x){return x.id===m.id}))CH.list.push(m)});
+    CH.list=CH.list.slice(-80);return CH;
+  };
+  window.nuiApi.chatSend=async function(t){
+    var r=await SB.rpc('chat_send',{p_msg:t});if(r.error)return {err:r.error.message||'Message refusé.'};
+    await window.nuiApi.chat();return {};
+  };
+  window.nuiApi.chatDel=async function(id){
+    var r=await SB.rpc('chat_del',{p_id:id});if(r.error)return {err:r.error.message};
+    CH.list=CH.list.filter(function(x){return x.id!==id});return {};
+  };
+  window.nuiApi.sound=function(v){if(v!==undefined&&!!v!==soundOn)$('#snd').click();return soundOn};
   window.nuiApi.setSeries=function(n){SSEL=n;STOCK=STOCKS[n]||0};
-  function xBtns(){var out=[];['#giftBar','#sealBar','#goldBar'].forEach(function(q){var h=document.querySelector(q);if(!h||h.hidden)return;(h.tagName==='BUTTON'?[h]:Array.prototype.slice.call(h.querySelectorAll('button'))).forEach(function(bt){if(!bt.hidden&&bt.textContent.trim())out.push(bt)})});return out}
+  function xBtns(){var out=[];['#sealBar','#goldBar'].forEach(function(q){var h=document.querySelector(q);if(!h||h.hidden)return;(h.tagName==='BUTTON'?[h]:Array.prototype.slice.call(h.querySelectorAll('button'))).forEach(function(bt){if(!bt.hidden&&bt.textContent.trim())out.push(bt)})});return out}
   window.nuiApi.extras=function(){return xBtns().map(function(bt,i){return {i:i,label:(bt.innerText||bt.textContent).replace(/\s+/g,' ').trim(),gold:bt.classList.contains('gold'),off:!!bt.disabled}})};
   window.nuiApi.extra=function(i){var bt=xBtns()[i];if(bt)bt.click()};
   window.nuiApi.legal=function(){var p=document.querySelector('#intro .proto');return p?p.textContent.trim():''};
@@ -5739,14 +5851,13 @@ $('#gateMute').addEventListener('click',function(){
     var it=document.getElementById('intro');if(!it)return;
     it.classList.add('hubon');
     var f=document.getElementById('hubF');
-    if(!f){f=document.createElement('iframe');f.id='hubF';f.title='Accueil';f.src='nui/accueil.html?v=20261218';it.appendChild(f)}
+    if(!f){f=document.createElement('iframe');f.id='hubF';f.title='Accueil';f.src='nui/accueil.html?v=20261223';it.appendChild(f)}
     else if(f.contentWindow&&f.contentWindow.hubRefresh)try{f.contentWindow.hubRefresh()}catch(e){}
   }
   window.hubOn=hubOn;
   var st=document.createElement('style');
   st.textContent='#intro.hubon>*:not(#hubF){display:none!important}#hubF{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent}';
   document.head.appendChild(st);
-  var nb=document.querySelector('#nav [data-tab="intro"]');if(nb&&!nuiOff())nb.textContent=window.HCS_LANG==='en'?'HOME':'ACCUEIL';
   var _go=goTab;goTab=function(t){_go(t);if(t==='intro')hubOn()};
   var _ld=loadAll;loadAll=function(){var p=_ld.apply(this,arguments);Promise.resolve(p).then(function(){if(stage==='intro')hubOn()});return p};
 })();
