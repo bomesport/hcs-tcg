@@ -246,3 +246,15 @@ select#cvAucH,select#cvCaseKind,select#cvSer,.tb-card select{padding-right:32px!
 .dce-req{padding:10px!important}
 .mk-list{margin-top:10px}
 #rank .shop-card+.shop-card,#rank .shop-h+.shop-card{margin-top:12px!important}
+/* patch note */
+.pn-in{width:min(620px,100vw)!important}
+.pn-sn{--c:14px;border:1.3px solid transparent;clip-path:var(--cut);background:var(--corner),linear-gradient(160deg,rgba(150,80,230,.32),rgba(150,80,230,.04) 65%) padding-box,var(--metal) padding-box,var(--gl) border-box;padding:12px 12px 16px;display:grid;gap:8px;justify-items:center;text-align:center}
+.pn-sn img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid #3a3522}
+.pn-sn h3{margin:4px 0 0;font-family:var(--display);font-weight:400;font-size:28px;letter-spacing:.1em;color:var(--gold2)}
+.pn-sn p{margin:0;font-size:17px;line-height:1.35;color:var(--txt)}
+.pn-in .pn-sn ol{margin:0 0 6px;padding:0 0 0 20px;text-align:left;font-size:16px;line-height:1.4;color:#d3cebe;display:grid;gap:3px}
+.pn-in .pn-sn ol li{display:list-item!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.pn-in .pn-sn ol li::marker{color:var(--gold2);font-weight:700}
+.pn-old summary{cursor:pointer;font-family:var(--display);letter-spacing:.1em;font-size:17px;color:var(--gold);padding:8px 2px}
+.pn-old ul{margin-top:6px}
+@media(max-width:600px){.pn-sn img{aspect-ratio:1.06;object-fit:cover}}

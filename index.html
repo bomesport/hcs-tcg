@@ -3955,7 +3955,7 @@ FOILTXT4='<div class="pkx pkx4"><div class="pkx-fr"></div><div class="pkx-fr2"><
    MAJ 18 OCTOBRE : coffre (displays/cases scellés), GOLD, tombola,
    offres d'achat, scellés au marché, patchnote, bandeaux
    =================================================================== */
-var BOXI={},MYBOX=[],GOLD={},LEGLEFT={},TB=null,TBSEEN='',XTRA=[],HCS_VER='2026.12.18',GOLDDONE=0;
+var BOXI={},MYBOX=[],GOLD={},LEGLEFT={},TB=null,TBSEEN='',XTRA=[],HCS_VER='2026.12.22',GOLDDONE=0;
 try{TBSEEN=localStorage.getItem('hcs_tb')||''}catch(e){}
 var DISCORD_URL='https://discord.gg/yW7k9G96U';
 
@@ -4460,11 +4460,18 @@ var PATCH2={
  ],ok:'GOT IT!',dc:'JOIN THE DISCORD'}
 };
 function patchOpen(){
-  var P=PATCH3[window.HCS_LANG==='en'?'en':'fr'],ov=$('#patchNote');
+  var en=window.HCS_LANG==='en',P=PATCH4[en?'en':'fr'],O=PATCH3[en?'en':'fr'],ov=$('#patchNote');
+  function li(L){return '<ul>'+L.map(function(x){return '<li><i>'+x[0]+'</i><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></li>'}).join('')+'</ul>'}
   if(!ov){ov=document.createElement('div');ov.id='patchNote';document.body.appendChild(ov)}
-  ov.innerHTML='<div class="pn-in"><div class="pn-s">'+esc(P.s)+'</div><h2>'+esc(P.t)+'</h2><ul>'+majList(P).map(function(x){return '<li><i>'+x[0]+'</i><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></li>'}).join('')+'</ul><div class="cv-act"><a class="btn" href="'+DISCORD_URL+'" target="_blank" rel="noopener">'+esc(P.dc)+'</a><button class="btn gold" id="pnOk" type="button">'+esc(P.ok)+'</button></div></div>';
-  ov.hidden=false;
-  $('#pnOk').onclick=function(){ov.hidden=true;try{localStorage.setItem('hcs_patch',HCS_VER)}catch(e){}};
+  ov.innerHTML='<div class="pn-in notr"><div class="pn-s">'+esc(P.s)+'</div><h2>'+esc(P.t)+'</h2>'
+    +'<div class="pn-sn"><img src="nui/snatch-promo.webp?v=1" width="1200" height="675" alt="'+esc(P.sn.alt)+'"><h3>'+esc(P.sn.h)+'</h3><p>'+esc(P.sn.p)+'</p><ol>'+P.sn.l.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol><button class="btn gold" id="pnSn" type="button">'+esc(P.sn.b)+'</button></div>'
+    +li(MAJG>0?majList(O).slice(0,1).concat(P.l):P.l)
+    +'<details class="pn-old"><summary>'+esc(O.t)+'</summary>'+li(O.l)+'</details>'
+    +'<div class="cv-act"><a class="btn" href="'+DISCORD_URL+'" target="_blank" rel="noopener">'+esc(P.dc)+'</a><button class="btn gold" id="pnOk" type="button">'+esc(P.ok)+'</button></div></div>';
+  ov.hidden=false;ov.scrollTop=0;
+  function done(){ov.hidden=true;try{localStorage.setItem('hcs_patch',HCS_VER)}catch(e){}}
+  $('#pnOk').onclick=done;
+  $('#pnSn').onclick=function(){done();if(window.snatchOpen)window.snatchOpen()};
 }
 function seasonSplash(done){
   var P=PATCH3[window.HCS_LANG==='en'?'en':'fr'],sp=document.createElement('div');sp.id='seasonFx';
@@ -5108,9 +5115,30 @@ function icoSync(){
 (function(){var a=giftSync,b=goldSync;giftSync=function(){a();try{icoSync()}catch(e){}};goldSync=function(){b();try{icoSync()}catch(e){}}})();
 function n1Own(id){return ((typeof COPIES!=='undefined'&&COPIES&&COPIES[id])||[]).some(function(x){return x.s===1})?1:0}
 function visDef(a){return (a||[]).filter(function(x){return !(x&&x.h)})}
+var PATCH4={
+ fr:{t:'MAJ DU 22 DÉCEMBRE',s:'NOUVELLE INTERFACE · CHAT · SNATCH',
+  sn:{h:'VIENS JOUER À SNATCH',alt:'Un match SNATCH vu de dessus, sur la map Empyrean',p:'Tu inscris 4 cartes, elles jouent un vrai Bo3 sur les maps de Halo, et le gagnant repart avec une carte du perdant.',
+   l:['Inscris ton T4 avant 13 h, le tournoi se joue tous les jours.','Regarde tes matchs en replay : kills, objectifs, score, MVP.','Gagne des points à chaque match, et le cashprize si tu finis champion.'],b:'INSCRIRE MON T4'},
+  l:[
+  ['🎨','Une nouvelle interface partout','Marché, boutique, défis, collection, SNATCH : tous les onglets sont refaits, avec des textes plus gros. La barre du bas te suit partout, avec OUVRIR au milieu.'],
+  ['💬','Un chat dans le jeu','Il est sur l’accueil. Il faut avoir ouvert 3 boosters pour écrire, et les liens sont bloqués. Reste correct avec les autres.'],
+  ['📦','Displays, cases et GOLD en 3D','Tu renverses la boîte et tout tombe au sol, avec les vraies cartes et un résumé de tes hits à la fin.'],
+  ['☰','Le menu en haut à droite','JOUEURS, road map, patchnote, Discord, son et langue sont rangés là.'],
+  ['🔧','Réparé','Les « Défis archivés » s’affichent de nouveau dans DÉFIS › DÉFIS D’ÉQUIPE.']
+ ],ok:'C’EST PARTI !',dc:'REJOINDRE LE DISCORD'},
+ en:{t:'DECEMBER 22 UPDATE',s:'NEW INTERFACE · CHAT · SNATCH',
+  sn:{h:'COME PLAY SNATCH',alt:'A SNATCH match seen from above, on the Empyrean map',p:'You enter 4 cards, they play a real Bo3 on Halo maps, and the winner leaves with one of the loser’s cards.',
+   l:['Enter your squad before 1 pm (Paris time), there is a tournament every day.','Watch your matches back: kills, objectives, score, MVP.','Earn points for every match won, plus the cash prize if you finish champion.'],b:'ENTER MY SQUAD'},
+  l:[
+  ['🎨','A new interface everywhere','Market, shop, challenges, collection, SNATCH: every tab is redone, with bigger text. The bottom bar follows you everywhere, with OPEN in the middle.'],
+  ['💬','A chat in the game','It is on the home screen. You need 3 opened boosters to write, and links are blocked. Be nice to each other.'],
+  ['📦','Displays, cases and GOLD in 3D','Tip the box over and everything falls out, with the real cards and a summary of your hits at the end.'],
+  ['☰','The menu at the top right','PLAYERS, road map, patch notes, Discord, sound and language are in there.'],
+  ['🔧','Fixed','“Archived challenges” show up again in CHALLENGES › TEAM CHALLENGES.']
+ ],ok:'LET’S GO!',dc:'JOIN THE DISCORD'}
+};
 var PATCH3={
  fr:{t:'MAJ DU 18 DÉCEMBRE',s:'HCS TCG 03 · SNATCH BÊTA · NOUVELLE OUVERTURE',l:[
-  ['🎨','Nouvelle interface (22/12)','Tous les onglets refaits, plus lisibles : barre du bas avec OUVRIR et SNATCH, chat sur l’accueil, ouverture des displays, cases et GOLD en 3D.'],
   ['🆕','Série HCS TCG 03','185 cartes : pros et joueurs ranked, les équipes de la saison 6 de la HDC, les FRENCH CHAMPION et BoM Ascend.'],
   ['⚔️','SNATCH (bêta)','Nouveau mode tournoi chaque jour à 13 h : inscris un T4 de 4 cartes, les duels se jouent tout seuls en Bo3. Le gagnant d’un duel prend une carte du perdant. Onglet SNATCH. C’est une bêta : en cas de bug, inscriptions et cartes sont rendues.'],
   ['📦','Nouvel accueil et nouvelle ouverture','Un accueil tout neuf (collecte, roue, tombola, activité, marché) et des boosters en 3D : déchirure au doigt, display et case à renverser, sons de hits.'],
@@ -5125,7 +5153,6 @@ var PATCH3={
   ['💬','Discord','Codes promo, annonces et tournois : rejoins le Discord !']
  ],ok:'C’EST PARTI !',dc:'REJOINDRE LE DISCORD',g:['🎁','PTS offerts','Cadeau de retour pour la sortie de la série, une seule fois par joueur.']},
  en:{t:'DECEMBER 18 UPDATE',s:'HCS TCG 03 · SNATCH BETA · NEW OPENING',l:[
-  ['🎨','New interface (12/22)','Every tab redone and easier to read: bottom bar with OPEN and SNATCH, chat on the home screen, displays, cases and GOLD opened in 3D.'],
   ['🆕','HCS TCG 03 series','185 cards: pros and ranked players, the HDC season 6 teams, the FRENCH CHAMPIONS and BoM Ascend.'],
   ['⚔️','SNATCH (beta)','New daily tournament at 1 pm: enter a 4-card squad, duels play out on their own in Bo3. The winner of a duel takes one of the loser’s cards. SNATCH tab. It is a beta: if anything breaks, entries and cards are returned.'],
   ['📦','New home and new opening','A brand new home screen (collect, wheel, raffle, activity, market) and 3D boosters: tear with your finger, displays and cases to tip over, hit sounds.'],
@@ -5145,7 +5172,7 @@ async function majBoot(seen){
   var first=null;
   try{var r=await SB.rpc('claim_maj_bonus');if(!r.error&&r.data){first=!!r.data.first;MAJG=r.data.granted||0;if(MAJG&&r.data.pts!=null){PTS=r.data.pts;updPts()}}}catch(e){}
   if(first===null){if(!seen)seasonSplash(patchOpen);else if(seen!==HCS_VER)patchOpen();return}
-  if(first)seasonSplash(patchOpen);
+  if(first)seasonSplash(patchOpen);else if(seen!==HCS_VER)patchOpen();
   try{localStorage.setItem('hcs_patch',HCS_VER)}catch(e){}
 }
 
