@@ -5706,7 +5706,7 @@ $('#gateMute').addEventListener('click',function(){
     if(document.getElementById('nuiOv'))return;NBULK=bulk&&bulk.kind?bulk:null;
     var o=document.createElement('div');o.id='nuiOv';
     o.style.cssText='position:fixed;inset:0;z-index:9000;background:#07090d';
-    o.innerHTML='<iframe src="nui/ouverture.html?v=20261223" style="border:0;width:100%;height:100%;display:block" allow="autoplay"></iframe>';
+    o.innerHTML='<iframe src="nui/ouverture.html?v=20261223b" style="border:0;width:100%;height:100%;display:block" allow="autoplay"></iframe>';
     document.body.appendChild(o);document.body.style.overflow='hidden';
   };
 })();
@@ -5789,6 +5789,7 @@ $('#gateMute').addEventListener('click',function(){
     var r=await SB.rpc('chat_del',{p_id:id});if(r.error)return {err:r.error.message};
     CH.list=CH.list.filter(function(x){return x.id!==id});return {};
   };
+  window.nuiApi.sound=function(v){if(v!==undefined&&!!v!==soundOn)$('#snd').click();return soundOn};
   window.nuiApi.setSeries=function(n){SSEL=n;STOCK=STOCKS[n]||0};
   function xBtns(){var out=[];['#sealBar','#goldBar'].forEach(function(q){var h=document.querySelector(q);if(!h||h.hidden)return;(h.tagName==='BUTTON'?[h]:Array.prototype.slice.call(h.querySelectorAll('button'))).forEach(function(bt){if(!bt.hidden&&bt.textContent.trim())out.push(bt)})});return out}
   window.nuiApi.extras=function(){return xBtns().map(function(bt,i){return {i:i,label:(bt.innerText||bt.textContent).replace(/\s+/g,' ').trim(),gold:bt.classList.contains('gold'),off:!!bt.disabled}})};
