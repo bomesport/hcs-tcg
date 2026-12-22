@@ -66,6 +66,7 @@ header .sp{flex:1}
 .sl p{display:none;margin:0;font-size:15px;letter-spacing:.05em;color:#d6d0bd;font-weight:600}
 .sl .btn{height:30px;font-size:14px;padding:0 16px;margin-top:3px;align-self:flex-start;letter-spacing:.16em}
 .s2 .art{background:radial-gradient(circle at 70% 40%,#8a2218,transparent 62%)}
+.slogo .art{background-size:auto 74%;background-position:72% 50%;background-repeat:no-repeat;-webkit-mask-image:none;mask-image:none;opacity:.9;filter:drop-shadow(0 0 14px rgba(245,197,66,.45))}
 .s3 .art{background:radial-gradient(circle at 70% 45%,#47207f,transparent 64%)}
 .dots{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:3}
 .dots i{width:5px;height:5px;border-radius:50%;background:#ffffff40;transition:.3s}.dots i.on{background:var(--gold);width:16px;border-radius:4px}
@@ -596,7 +597,9 @@ $('#hopen').onclick=function(){openIt(true)};$('#hpk').onclick=function(){openIt
 /* ---------- actions du jour ---------- */
 function daily(){var f=$('#dFree');f.classList.toggle('done',!H.daily.ready);$('#dFreeS').textContent=H.daily.ready?'+'+H.daily.amount+' PTS':(EN?'✓ claimed':'✓ récupérés');
   var w=$('#dWheel');w.classList.toggle('done',!H.wheel.ready);$('#dWheelS').textContent=H.wheel.ready?(EN?'1 spin':'1 tour'):(EN?'✓ tomorrow':'✓ demain');
-  $('#dRaffleS').textContent=(EN?'draw ':'tirage ')+H.tombola.hour+' h';
+  /* grisée quand tous les tickets du tirage sont pris ; le clic mène toujours à la tombola */
+  var t=H.tombola,full=t.max>0&&t.mine>=t.max;$('#dRaffle').classList.toggle('done',full);
+  $('#dRaffleS').textContent=full?'✓ '+t.mine+' tickets':(EN?'draw ':'tirage ')+t.hour+' h';
 }
 $('#dFree').onclick=function(){if(!H.daily.ready){toast('Déjà récupéré aujourd’hui');return}var me=this;API.daily().then(function(){coinFly(me,10);refresh()})};
 $('#dWheel').onclick=function(){API.wheel()};
@@ -605,7 +608,7 @@ $('#hSnatch').onclick=function(){if(API.snatch)API.snatch();else if(parent.snatc
 $('#mkall').onclick=function(){API.market()};
 $('#dcgo').onclick=function(){API.discord()};
 /* ---------- événements ---------- */
-function slides(){var L=H.events,el=$('#slides');el.innerHTML=L.map(function(e,i){return '<div class="sl s'+(i%3+1)+'" data-i="'+i+'" style="cursor:pointer"><div class="art"'+(e.img?' style="background-image:url('+e.img+')"':'')+'></div><span class="chip"'+(e.col?' style="color:'+e.col+'"':'')+'>'+(e.live?'<i class="live"></i> ':'')+esc(e.chip)+'</span><h2>'+e.h+'</h2><p>'+esc(e.p||'')+'</p><button class="btn gold">'+esc(e.b||'VOIR')+'</button></div>'}).join('');
+function slides(){var L=H.events,el=$('#slides');el.innerHTML=L.map(function(e,i){return '<div class="sl '+(e.logo?'slogo':'s'+(i%3+1))+'" data-i="'+i+'" style="cursor:pointer"><div class="art"'+(e.img||e.logo?' style="background-image:url('+(e.img||e.logo)+')"':'')+'></div><span class="chip"'+(e.col?' style="color:'+e.col+'"':'')+'>'+(e.live?'<i class="live"></i> ':'')+esc(e.chip)+'</span><h2>'+e.h+'</h2><p>'+esc(e.p||'')+'</p><button class="btn gold">'+esc(e.b||'VOIR')+'</button></div>'}).join('');
   $('#hdots').innerHTML=L.map(function(_,i){return '<i class="'+(i===0?'on':'')+'"></i>'}).join('');
   el.querySelectorAll('.sl').forEach(function(s){s.onclick=function(){API.event(+s.getAttribute('data-i'))}});NS=L.length}
 setInterval(function(){if(NS<2)return;hs=(hs+1)%NS;$('#slides').style.transform='translateX(-'+hs*100+'%)';Array.prototype.forEach.call($('#hdots').children,function(e,i){e.className=i===hs?'on':''})},5200);
@@ -666,7 +669,7 @@ function refresh(full){try{H=API.hub()}catch(e){return}
   if(full||Date.now()-mk0>60000){mk0=Date.now();API.marketHot().then(function(L){H.market=L;market()})}}
 var XS='';
 function extras(){var L=[];try{L=API.extras()}catch(e){}
-  L.forEach(function(x){x.label=x.label.replace(/^📦\s*/,'').replace(/OUVRIR MON |OPEN MY /,'📦 ').replace(/^✨\s*(OUVRIR UN|OPEN A) GOLD/,'✨ GOLD').replace(/^✨\s*(TOUT OUVRIR|OPEN ALL)/,'✨ $1')});if(H&&H.series[cur]&&H.series[cur].n!==3)L.unshift({i:-1,label:EN?'+ BUY':'+ ACHETER'});if(innerWidth<900)L.forEach(function(x){x.label=x.label.replace(/^(📦 (?:DISPLAY|CASE)) · .*$/,'$1').replace(/^✨ (TOUT OUVRIR|OPEN ALL) · /,'✨ '+(EN?'ALL':'TOUT')+' ').replace(/^✨ GOLD · /,'✨ GOLD ').replace(/FABRIQUER UN GOLD/,'⚒ GOLD').replace(/(CRAFT|MAKE) A GOLD/,'⚒ GOLD')});var sig=JSON.stringify(L);if(sig===XS)return;XS=sig;var h=$('#hx');h.innerHTML=L.map(function(x){return '<button data-x="'+x.i+'" class="'+(x.gold?'g':'')+'"'+(x.off?' disabled':'')+'>'+esc(x.label)+'</button>'}).join('');
+  L.forEach(function(x){x.label=x.label.replace(/^📦\s*/,'').replace(/OUVRIR MON |OPEN MY /,'📦 ').replace(/^✨\s*(OUVRIR UN|OPEN A) GOLD/,'✨ GOLD').replace(/^✨\s*(TOUT OUVRIR|OPEN ALL)/,'✨ $1')});if(H&&H.series[cur]&&H.series[cur].n!==3)L.unshift({i:-1,label:EN?'+ BUY':'+ ACHETER'});if(innerWidth<900||innerHeight<760)L.forEach(function(x){x.label=x.label.replace(/^(📦 (?:DISPLAY|CASE)) · .*$/,'$1').replace(/^✨ (TOUT OUVRIR|OPEN ALL) · /,'✨ '+(EN?'ALL':'TOUT')+' ').replace(/^✨ GOLD · /,'✨ GOLD ').replace(/FABRIQUER UN GOLD/,'⚒ GOLD').replace(/(CRAFT|MAKE) A GOLD/,'⚒ GOLD')});var sig=JSON.stringify(L);if(sig===XS)return;XS=sig;var h=$('#hx');h.innerHTML=L.map(function(x){return '<button data-x="'+x.i+'" class="'+(x.gold?'g':'')+'"'+(x.off?' disabled':'')+'>'+esc(x.label)+'</button>'}).join('');
   h.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){if(b.getAttribute('data-x')==='-1'){buyMore();return}API.extra(+b.getAttribute('data-x'));setTimeout(extras,60);setTimeout(extras,3700)}})}
 window.hubRefresh=function(){refresh(false)};
 var EN=window.parent.HCS_LANG==='en';

@@ -788,7 +788,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dce-req h4{font-family:var(--display);font-weight:400;letter-spacing:.08em;font-size:16px;margin:6px 0 8px;display:flex;justify-content:space-between}
 .dce-req h4 span{color:var(--gold)}
 .dce-req .mini.dim{opacity:.3}
-.dce-in .cv-act{position:sticky;bottom:0;background:linear-gradient(transparent,rgba(5,7,11,.97) 30%);padding:18px 0 4px;justify-content:center}
+.dce-in .mini{isolation:isolate}
+.dce-in .cv-act{position:sticky;bottom:0;z-index:6;background:linear-gradient(transparent,rgba(5,7,11,.97) 30%);padding:18px 0 4px;justify-content:center}
 .dce-in .btn.red{border-color:#e5484d;color:#fff;background:#8e1b20}
 .dce-rw{color:var(--gold)!important}
 .lvl{margin:6px 0 10px;font-family:var(--display);letter-spacing:.08em}
@@ -4244,7 +4245,8 @@ async function tombolaRender(box){
     var n=+$('#tbN').value;b.disabled=true;
     var rr=await SB.rpc('tombola_buy',{p_n:n});
     if(rr.error){toast(rr.error.message);b.disabled=false;return}
-    await loadAll();toast(n+' ticket'+(n>1?'s':'')+' pour le tirage de '+(CFG.tombola&&CFG.tombola.hour||20)+' h. Bonne chance !');
+    if(rr.data&&rr.data.draw_at){TB=rr.data;xtraBuild()}
+    await loadAll();tbHub();toast(n+' ticket'+(n>1?'s':'')+' pour le tirage de '+(CFG.tombola&&CFG.tombola.hour||20)+' h. Bonne chance !');
     if(stage==='shop')shopRender();
   };
   var rp=$('#tbReplay');if(rp)rp.onclick=function(){tbPlay(l)};
@@ -4276,12 +4278,15 @@ function tbPlay(d){
     try{SND.reveal(4)}catch(e){}flashFx('#ffe9a8',.7);burst(W/2,H*.4,3,140);
   },7700);
 }
+/* l'état connu vaut pour le tirage en cours : passé l'heure, les tickets repartent à zéro */
+function tbLive(){return !!TB&&new Date(TB.draw_at).getTime()>Date.now()}
+function tbHub(){try{var f=document.getElementById('hubF');if(f&&f.contentWindow&&f.contentWindow.hubRefresh)f.contentWindow.hubRefresh()}catch(e){}}
 async function tbCheck(first){
   if(!USER)return;
   var hr=(CFG.tombola&&CFG.tombola.hour)||20,ph=tbHM();
   if(!first&&(document.hidden||!(ph>=hr&&ph<hr+1)))return;
   var r=await SB.rpc('tombola_status');if(r.error||!r.data)return;
-  TB=r.data;xtraBuild();
+  var was=TB&&(TB.day+TB.mine);TB=r.data;xtraBuild();if(was!==TB.day+TB.mine)tbHub();
   var l=TB.last,wv=$('#wheelView');
   if(l&&!l.refunded&&l.names&&l.day===parisToday()&&TBSEEN!==l.day&&(Date.now()-new Date(l.drawn_at).getTime())<5400e3&&wv&&wv.hidden&&['cards','opening'].indexOf(stage)<0){
     TBSEEN=l.day;try{localStorage.setItem('hcs_tb',l.day)}catch(e){}
@@ -5853,6 +5858,7 @@ $('#gateMute').addEventListener('click',function(){
     var L=[{chip:EN?'NEW SERIES':'NOUVELLE SÉRIE',col:'#7be28d',h:esc(serName(mx)).replace(/(\S+)$/,'<i>$1</i>'),p:EN?'Out now · 185 cards, FRENCH CHAMPIONS, Lqgend 5-peat':'Disponible maintenant · 185 cartes, FRENCH CHAMPIONS, Lqgend 5-peat',b:EN?'OPEN':'OUVRIR',img:'pk5.webp',fn:function(){SSEL=mx;STOCK=STOCKS[mx]||0;var f=document.getElementById('hubF');if(f&&f.contentWindow.hubRefresh)f.contentWindow.hubRefresh()}}];
     L.push({chip:EN?'NEW MODE · BETA':'NOUVEAU MODE · BÊTA',col:'#d9a8ff',h:'TCG <i>SNATCH</i>',p:EN?'Daily tournament at 1 pm · stake your cards, steal theirs':'Tournoi chaque jour à 13 h · mise tes cartes, vole celles des autres',b:EN?'PLAY':'JOUER',fn:function(){if(window.snatchOpen)window.snatchOpen()}});
     try{if(typeof EV!=='undefined'&&EV.end>Date.now())L.push({chip:'BoM FIGHT',live:true,h:'OPEN <i>1V1</i>',p:EN?'Sign-ups are open':'Inscriptions ouvertes',b:EN?'SIGN UP':'S’INSCRIRE',img:'../'+EV.img,fn:function(){window.open(EV.form,'_blank','noopener')}})}catch(e){}
+    L.push({chip:EN?'OFFICIAL SITE':'SITE OFFICIEL',col:'#f5d67a',h:'BOMESPORT<i>.COM</i>',p:EN?'Stats, results, players: all about BoM':'Stats, résultats, joueurs : tout BoM est là',b:EN?'VISIT':'VISITER',logo:'../bom-white.png',fn:function(){window.open('https://bomesport.com','_blank','noopener')}});
     L.push({chip:EN?'COMMUNITY':'COMMUNAUTÉ',col:'#8fa8ff',h:EN?'JOIN THE <i>DISCORD</i>':'REJOINS LE <i>DISCORD</i>',p:EN?'Promo codes, news and tournaments':'Codes promo, annonces et tournois',b:EN?'JOIN':'REJOINDRE',fn:function(){window.open(DISCORD_URL,'_blank','noopener')}});
     return L;
   }
@@ -5866,8 +5872,8 @@ $('#gateMute').addEventListener('click',function(){
       col:{pending:USER?hourPending():0,max:h.rate*hourCap()},
       daily:{ready:!!USER&&dailyReady(),amount:(CFG.daily&&CFG.daily.amount)||100},
       wheel:{ready:!!USER&&wheelReady()},
-      tombola:{hour:(CFG.tombola&&CFG.tombola.hour)||20},
-      events:EVL.map(function(e){return {chip:e.chip,col:e.col,live:e.live,h:e.h,p:e.p,b:e.b,img:e.img}}),
+      tombola:{hour:(CFG.tombola&&CFG.tombola.hour)||20,mine:tbLive()?TB.mine:0,max:tbLive()?TB.max:0},
+      events:EVL.map(function(e){return {chip:e.chip,col:e.col,live:e.live,h:e.h,p:e.p,b:e.b,img:e.img,logo:e.logo}}),
       feed:(FEED||[]).map(function(f){var c=CBYID[f.card_id];return {pseudo:f.pseudo,card:c?c.n:f.card_id,r:f.rarity,god:!!f.god,at:f.created_at||f.at||f.ts,tag:isSec(c)?'SECRET':c&&c.v==='fight'?'BoM FIGHT':''}})
     };
   };
@@ -5927,7 +5933,7 @@ $('#gateMute').addEventListener('click',function(){
     var it=document.getElementById('intro');if(!it)return;
     it.classList.add('hubon');
     var f=document.getElementById('hubF');
-    if(!f){f=document.createElement('iframe');f.id='hubF';f.title='Accueil';f.src='nui/accueil.html?v=20261224';it.appendChild(f)}
+    if(!f){f=document.createElement('iframe');f.id='hubF';f.title='Accueil';f.src='nui/accueil.html?v=20261225';it.appendChild(f)}
     else if(f.contentWindow&&f.contentWindow.hubRefresh)try{f.contentWindow.hubRefresh()}catch(e){}
   }
   window.hubOn=hubOn;
